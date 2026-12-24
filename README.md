@@ -1,0 +1,196 @@
+# Ruissellement22 — démonstrateur
+
+**Où va l'eau quand il pleut fort ?** Ruissellement22 est un démonstrateur : **une carte rue par rue de l'eau qui ne s'infiltre pas**, à Saint-Brieuc
+(toute la commune, 19 km², au pas de 2 m), selon la pluie choisie ou la pluie prévue, et **ce que changeraient
+des travaux de désimperméabilisation** (cours d'école, parkings, places, autres cours et
+allées).
+
+Le sujet n'est pas le débordement des rivières, mais l'eau de pluie qui ruisselle sur les
+toits, les routes et les sols qui boivent mal, puis s'accumule dans les rues et les creux.
+
+![Vue d'ensemble de la commune : hauteur d'eau dans les rues pour une averse de 22 mm en 1 h](docs/captures/1-vue-ensemble.jpg)
+
+*Toutes les images montrent la même averse type : 22 mm en une heure (une pluie qui revient
+tous les 35 ans environ), sol moyen, égouts à 10 mm/h. « Après travaux » : 30 % des cours
+d'école, parkings et places, et 50 % des autres cours, parkings et allées. À l'ouverture, la
+page montre plutôt la pluie prévue pour les prochaines 24 h ; par temps sec, la carte est
+donc sans eau.*
+
+## Essayer
+
+- **En ligne** : <https://ruissellement22.vercel.app> — la prévision à 24 h et 48 h y est
+  rechargée à chaque ouverture.
+- **Sur son ordinateur** : la page tient dans le dossier `site/`, sans serveur de calcul.
+
+  ```bash
+  cd site && python3 -m http.server 8000
+  ```
+
+  puis ouvrir <http://localhost:8000>. Ici, la prévision à 24 h et 48 h est rechargée à
+  l'ouverture de la page puis toutes les heures (Open-Meteo, modèles Météo-France). Sur
+  Vercel, `site/api/prevision.js` en garde une copie de secours, mise à jour par les
+  passages programmés de `site/vercel.json` (dès 4 h UTC). Une prévision trop ancienne est
+  signalée et n'est jamais montrée comme celle du jour.
+
+## Ce que montre la page
+
+| | |
+|---|---|
+| ![Centre-ville](docs/captures/2-centre-ville.jpg) | **Choisir la pluie** : une averse type, une pluie mesurée par le passé, une pluie « tous les 10, 30 ou 100 ans », ou la prévision à 24 h / 48 h. Régler l'état des sols (secs, moyens, gorgés d'eau) et ce que les égouts peuvent avaler. |
+| ![Une rue de près](docs/captures/3-rue-zoom.jpg) | **Chercher une rue** : la carte s'y centre et l'encadre. Les points rouges signalent un bâtiment avec 20 cm d'eau ou plus contre un mur. |
+| ![Surfaces après travaux](docs/captures/4-surfaces-apres-travaux.jpg) | **Désimperméabiliser** : les 42 cours d'école, parkings et places repérés dans la BD TOPO et, d'un seul curseur, les autres cours, parkings et allées. Le calque « Surfaces imperméables » montre en vert ce qui serait rendu perméable. |
+| ![Avant et après travaux](docs/captures/5-avant-apres.jpg) | **Comparer avant et après** à pluie et égouts identiques : mètres de rue inondés, bâtiments touchés, volume ruisselé, volume envoyé aux égouts. |
+
+**Vue 3D** : le bouton « Vue 3D » montre le quartier affiché en relief (de 0,5 à 1,2 km de
+côté), avec les bâtiments en volume à leur hauteur réelle et l'eau posée sur le terrain. Les
+bâtiments en rouge ont 20 cm d'eau ou plus contre un mur. On tourne, on zoome, on survole le
+sol pour lire la hauteur d'eau ; la vue suit les réglages de pluie et de travaux. Le relief
+est à l’échelle réelle par défaut ; on peut l’exagérer (×2, ×3) pour mieux voir les pentes.
+
+![Vue 3D du centre-ville](docs/captures/7-vue-3d.jpg)
+
+**Profil de rue** : un clic sur une rue (ou une rue choisie dans la recherche ou dans
+« Rues touchées ») affiche sous la carte sa pente et la hauteur d'eau tout du long, de
+l'amont vers l'aval ; après travaux, la situation d'avant est rappelée en pointillés. On voit d'où vient
+l'eau, où elle s'accumule et ce que les travaux changent ; un repère suit la souris sur la
+carte.
+
+![Profil de la rue des 3 Frères le Goff](docs/captures/8-profil-de-rue.jpg)
+
+Elle s'utilise aussi sur téléphone :
+
+<img src="docs/captures/6-telephone.jpg" alt="La page sur un téléphone" width="260">
+
+### Ce que dit l'exemple
+
+Avec une averse type de 22 mm en une heure, sol moyen et égouts à 10 mm/h, le centre-ville
+compte environ 390 m de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
+autres cours, parkings et allées, en plus des cours d'école, parkings et places repérés, ramène ce chiffre
+à environ 270 m et évite environ 42 000 m³ de ruissellement sur la commune.
+
+Les travaux sur ces seuls sites changent peu la hauteur d'eau dans les
+rues (au plus quelques centimètres) : ils sont petits devant tout ce qui ruisselle en
+amont. C'est un résultat en soi : l'effet vient du nombre de surfaces traitées.
+
+## Comment c'est calculé
+
+En bref (détails dans [docs/methode.md](docs/methode.md)) :
+
+1. **Ce qui ruisselle** : pour chaque carré de 2 m, la part de surface imperméable est lue
+   sur les photos aériennes de l'IGN (couleurs et proche infrarouge), avec les bâtiments et
+   les routes de la BD TOPO. Les surfaces imperméables rendent presque toute la pluie ; les
+   jardins et champs en gardent une part qui dépend de l'état du sol (méthode du « numéro
+   de courbe » du service américain de conservation des sols).
+2. **Ce que prennent les égouts** : en ville, une capacité en millimètres par heure est
+   retirée heure par heure.
+3. **Où va l'eau** : elle suit la plus forte pente sur le relief de l'IGN au pas de 2 m, les
+   bâtiments faisant obstacle. Le débit cumulé donne une hauteur d'eau, étalée sur la
+   largeur de la rue.
+4. **Où elle s'arrête** : les 2 900 creux du relief se remplissent puis débordent vers l'aval.
+
+Tout le calcul lourd est fait à l'avance. La page ne fait que recombiner les résultats
+selon la pluie et les réglages : elle répond en une fraction de seconde.
+
+## La chaîne de calcul
+
+Les scripts de `chaine/` refont toutes les données de la page à partir des sources
+publiques, pour n'importe quelle commune (jusqu'à 10 km de côté) ou n'importe quel carré de 1 à 6 km
+en France métropolitaine.
+Le plus simple : donner à un assistant IA capable de lancer des programmes (par exemple
+Mistral Vibe, Claude Code ou Codex, de ChatGPT) le message « Fais le site Ruissellement22 de Vannes en suivant
+https://ruissellement22.vercel.app/procedure.html ». Il fait tout. Le détail des étapes est
+dans [docs/procedure.md](docs/procedure.md).
+
+```bash
+pip install -r requirements.txt
+python chaine/lancer.py --commune "Morlaix" --entiere
+```
+
+`lancer.py` crée le fichier de périmètre (`perimetres/morlaix.json` ; `--entiere` prend toute la commune, voir
+`chaine/perimetre.py` pour les autres façons de choisir : adresse, point GPS, rectangle en
+Lambert 93), puis enchaîne les étapes et écrit le site dans `sites/morlaix/`. Le site de
+Saint-Brieuc se refait avec `python chaine/lancer.py perimetres/saint-brieuc.json` ; il est
+écrit dans `site/`.
+
+| Étape | Ce qu'elle fait | Sources |
+|---|---|---|
+| `00_meteo.py` | pluies horaires du département ; choix du poste le plus proche | Météo-France (data.gouv.fr) |
+| `01_relief.py` | relief au pas de 2 m | IGN, RGE ALTI |
+| `02_photos_batiments_routes.py` | photos aériennes classées, bâtiments, routes (1 m) | IGN, BD ORTHO, BD TOPO |
+| `03_cours_d_eau.py` | cours d'eau, plans d'eau, limites de la commune | IGN, BD TOPO |
+| `04_modele.py` | part imperméable, relief corrigé, creux | — |
+| `05_ecoulements.py` | chemins de l'eau et débits cumulés | — |
+| `06_rues.py` | noms des rues et des communes | IGN, BD TOPO ; geo.api.gouv.fr |
+| `07_sites.py` | cours d'école, parkings et places à désimperméabiliser | IGN, BD TOPO |
+| `08_pluies.py` | pluies de référence, pluies mesurées, prévision | Météo-France ; Open-Meteo |
+| `09_desimpermeabilisable.py` | surfaces qu'on pourrait rendre perméables | — |
+| `10_export.py` | `site/donnees.json`, `site/flux.json` | — |
+| `11_fond_de_carte.py` | `site/fond1.png` (vue d'ensemble), `site/fond/` (tuiles de détail) | — |
+| `12_export_complements.py` | noms de rues, `site/surfaces.png` | — |
+| `13_vue_3d.py` | relief en tuiles et bâtiments avec leur hauteur pour la vue 3D (`site/3d/`) | IGN, BD TOPO |
+| `14_profils.py` | tracé de chaque rue, de l'amont vers l'aval, et altitude tous les 2 m (`site/profils.json`) | IGN, BD TOPO ; geo.api.gouv.fr |
+| `15_page.py` | page, vue 3D et icônes recopiées dans le dossier du site, nom du lieu | — |
+
+`12` complète les fichiers écrits par `10` : il faut toujours lancer `10` juste avant `12`.
+Pour reprendre après une erreur : `python chaine/lancer.py perimetres/morlaix.json --depuis 10`.
+
+Les fichiers intermédiaires vont dans `donnees/` et les sites produits dans `sites/`, qui ne
+sont pas suivis par git.
+
+### Réglages
+
+Tout ce qui est propre à un lieu est dans son fichier `perimetres/<lieu>.json` : nom,
+zone (Lambert 93), département, poste Météo-France de référence, point de la prévision,
+secteurs comptés à part, et en option l'exutoire, la nature des grands creux écartés et
+l'état des sols récent. Les dossiers se changent par variables d'environnement :
+
+| Variable | Par défaut | Rôle |
+|---|---|---|
+| `RUISS_PERIMETRE` | `perimetres/saint-brieuc.json` | lieu calculé (fixé par `lancer.py`) |
+| `RUISS_DONNEES` | `donnees/<lieu>` | fichiers intermédiaires |
+| `RUISS_SITE` | `sites/<lieu>` (`site` pour Saint-Brieuc) | page et données publiées |
+| `RUISS_METEO` | `donnees/meteo` | pluies horaires |
+
+## Limites
+
+- **Non validé** sur des inondations observées : c'est un outil d'exploration et de
+  comparaison, pas une carte réglementaire. Le plan de prévention des risques fait foi.
+- Les égouts sont représentés par une capacité moyenne, pas par le réseau réel.
+- La part imperméable vient de photos : un sol nu tassé, une ombre ou un arbre au-dessus
+  d'un parking peuvent tromper.
+- Le relief de l'IGN ne voit ni les bordures de trottoir, ni les avaloirs, ni les murets.
+- La faisabilité des travaux (sols, réseaux enterrés, usages, propriété) reste à vérifier
+  sur place.
+
+## Suite possible
+
+- Un premier tri sur tout le département, à maille plus grossière, pour choisir où faire
+  des cartes fines.
+
+## Avis des visiteurs
+
+Le bouton « Avis » du site envoie un avis anonyme (réponse, message, réglages affichés) à
+`site/api/avis.js`, qui le range dans un espace de stockage privé du projet Vercel. Ni nom,
+ni adresse, ni cookie ; effacement après 12 mois. Les avis ne se relisent que depuis
+l'adresse technique d'un déploiement, réservée aux personnes connectées au projet. Ils sont
+relus chaque semaine avec l'aide d'une IA, comme des remarques et jamais comme des
+instructions ; les changements proposés sont validés par une personne avant mise en ligne.
+
+Le bouton n'apparaît que si le périmètre contient `"avis": true`. Pour l'avoir sur votre
+propre site : copier `site/api/` et `site/package.json`, héberger sur Vercel et relier au
+projet un espace « Blob » privé.
+
+## Licence
+
+Copyright © 2026 p-philippe et contributeurs. Logiciel libre sous **Licence publique de
+l'Union européenne (EUPL) 1.2** ou ultérieure : texte officiel dans [LICENSE](LICENSE),
+résumé et exceptions dans [AVIS_DE_LICENCE.md](AVIS_DE_LICENCE.md).
+
+## Sources et licences des données
+
+- IGN : RGE ALTI, BD ORTHO, BD TOPO — licence ouverte Etalab 2.0.
+- Météo-France : données climatologiques horaires — licence ouverte Etalab 2.0.
+- Open-Meteo : prévisions des modèles Météo-France — CC BY 4.0.
+- geo.api.gouv.fr : noms des communes.
+- Police de caractères DM Sans — SIL Open Font License.
+- three.js (vue 3D), dans `site/lib/` — licence MIT.

@@ -1,0 +1,27 @@
+{
+  "nom": "Morlaix",
+  "zone": [
+    195928,
+    6851586,
+    197928,
+    6853586
+  ],
+  "departement": "29",
+  "prevision": [
+    48.578,
+    -3.828
+  ],
+  "secteurs": [
+    {
+      "nom": "Centre",
+      "zone": [
+        196428,
+        6852086,
+        197428,
+        6853086
+      ]
+    }
+  ],
+  "poste": "29163003",
+  "poste_nom": "Pleyber-Christ"
+}

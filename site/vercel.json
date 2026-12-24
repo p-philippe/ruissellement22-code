@@ -1,0 +1,11 @@
+{
+  "regions": ["cdg1"],
+  "crons": [
+    { "path": "/api/prevision?maj=nuit", "schedule": "0 4 * * *" },
+    { "path": "/api/prevision?maj=matin", "schedule": "0 6 * * *" },
+    { "path": "/api/prevision?maj=midi", "schedule": "0 10 * * *" },
+    { "path": "/api/prevision?maj=apres-midi", "schedule": "0 13 * * *" },
+    { "path": "/api/prevision?maj=soir", "schedule": "0 17 * * *" },
+    { "path": "/api/prevision?maj=minuit", "schedule": "0 22 * * *" }
+  ]
+}

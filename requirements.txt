@@ -1,0 +1,9 @@
+numpy
+scipy
+pandas
+pillow
+shapely
+pysheds
+affine
+matplotlib
+pyproj

@@ -1,0 +1,13 @@
+# fichiers intermédiaires de la chaîne de calcul (refaits par chaine/)
+donnees/
+*.npy
+*.npz
+*.pkl
+__pycache__/
+.DS_Store
+
+# sites produits par chaine/lancer.py (à publier tels quels)
+sites/
+
+# modules de la fonction des avis
+node_modules/

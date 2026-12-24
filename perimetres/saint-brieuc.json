@@ -1,0 +1,82 @@
+{
+  "nom": "Saint-Brieuc",
+  "commune": "22278",
+  "zone": [
+    270480,
+    6836080,
+    278860,
+    6841700
+  ],
+  "departement": "22",
+  "poste": "22372001",
+  "poste_nom": "Saint-Brieuc–Trémuson",
+  "prevision": [
+    48.514,
+    -2.765
+  ],
+  "secteurs": [
+    {
+      "nom": "Centre-ville",
+      "zone": [
+        274424,
+        6838706,
+        275424,
+        6839706
+      ]
+    },
+    {
+      "nom": "Cesson",
+      "zone": [
+        277290,
+        6839460,
+        278290,
+        6840460
+      ]
+    },
+    {
+      "nom": "Ginglin",
+      "zone": [
+        276286,
+        6838728,
+        277286,
+        6839728
+      ]
+    },
+    {
+      "nom": "Robien",
+      "zone": [
+        273766,
+        6837702,
+        274766,
+        6838702
+      ]
+    },
+    {
+      "nom": "La Croix Saint-Lambert",
+      "zone": [
+        275036,
+        6836666,
+        276036,
+        6837666
+      ]
+    },
+    {
+      "nom": "Les Villages",
+      "zone": [
+        271680,
+        6839812,
+        272680,
+        6840812
+      ]
+    }
+  ],
+  "exutoire": "le Gouët, le Gouëdic ou la mer",
+  "creux_ignores": "remblais de la voie ferrée et de la N12, carrière",
+  "sol_aujourdhui": {
+    "valeur": 0.24,
+    "date": "2026-12-18",
+    "origine": "calculé sur le bassin voisin de l’Urne au 18 décembre 2026"
+  },
+  "avis": true,
+  "dossier_site": "site"
+}

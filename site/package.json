@@ -1,0 +1,7 @@
+{
+  "name": "ruissellement22",
+  "private": true,
+  "type": "module",
+  "license": "EUPL-1.2",
+  "dependencies": { "@vercel/blob": "3.0.1" }
+}
