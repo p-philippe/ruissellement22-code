@@ -7,7 +7,7 @@ donnees.json au chargement : il n'y a rien d'autre à changer à la main.
 import os, re, shutil
 from config import SITE, MODELE_SITE, NOM
 
-FICHIERS = ['index.html', 'vue3d.js', 'procedure.html', 'documentation.html', 'licence.txt', 'licences-tiers.txt', 'favicon.svg', 'favicon.ico', 'favicon-32.png',
+FICHIERS = ['index.html', 'vue3d.js', 'procedure.html', 'documentation.html', 'licence.html', 'licence.txt', 'licences-tiers.txt', 'favicon.svg', 'favicon.ico', 'favicon-32.png',
             'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']
 memes = os.path.realpath(SITE) == os.path.realpath(MODELE_SITE)
 if not memes:
