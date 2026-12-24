@@ -186,6 +186,20 @@ Copyright © 2026 p-philippe et contributeurs. Logiciel libre sous **Licence pub
 l'Union européenne (EUPL) 1.2** ou ultérieure : texte officiel dans [LICENSE](LICENSE),
 résumé et exceptions dans [AVIS_DE_LICENCE.md](AVIS_DE_LICENCE.md).
 
+### Usage commercial autorisé
+
+L'EUPL permet à une entreprise de reprendre ce code, de le modifier et de vendre une offre, sans
+demander d'accord ni payer. Si elle le diffuse ou le propose en ligne, elle doit notamment :
+
+- garder les mentions d'auteur et de licence, et joindre la licence ;
+- signaler ses modifications et leur date ;
+- donner accès au code source de sa version, sous la même licence ou une licence compatible.
+
+Ce droit porte sur le code. Côté données, la version gratuite d'Open-Meteo (prévisions météo) est réservée à un usage non commercial ([conditions](https://open-meteo.com/en/terms)). Pour une offre payante, prendre un abonnement ou une autre source.
+
+Ce résumé n'ajoute aucune condition : seul le texte de [LICENSE](LICENSE) fait foi. Sources et licences
+des données : [AVIS_DE_LICENCE.md](AVIS_DE_LICENCE.md).
+
 ## Sources et licences des données
 
 - IGN : RGE ALTI, BD ORTHO, BD TOPO — licence ouverte Etalab 2.0.
