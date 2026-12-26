@@ -64,9 +64,9 @@ Elle s'utilise aussi sur téléphone :
 ### Ce que dit l'exemple
 
 Avec une averse type de 22 mm en une heure, sol moyen et égouts à 10 mm/h, le centre-ville
-compte environ 390 m de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
+compte environ 320 m de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
 autres cours, parkings et allées, en plus des cours d'école, parkings et places repérés, ramène ce chiffre
-à environ 270 m et évite environ 42 000 m³ de ruissellement sur la commune.
+à environ 230 m et évite environ 42 000 m³ de ruissellement sur la commune.
 
 Les travaux sur ces seuls sites changent peu la hauteur d'eau dans les
 rues (au plus quelques centimètres) : ils sont petits devant tout ce qui ruisselle en
@@ -86,7 +86,7 @@ En bref (détails dans [docs/methode.md](docs/methode.md)) :
 3. **Où va l'eau** : elle suit la plus forte pente sur le relief de l'IGN au pas de 2 m, les
    bâtiments faisant obstacle. Le débit cumulé donne une hauteur d'eau, étalée sur la
    largeur de la rue.
-4. **Où elle s'arrête** : les 2 900 creux du relief se remplissent puis débordent vers l'aval.
+4. **Où elle s'arrête** : les 4 300 creux du relief se remplissent puis débordent vers l'aval.
 
 Tout le calcul lourd est fait à l'avance. La page ne fait que recombiner les résultats
 selon la pluie et les réglages : elle répond en une fraction de seconde.
@@ -115,7 +115,7 @@ Saint-Brieuc se refait avec `python chaine/lancer.py perimetres/saint-brieuc.jso
 | Étape | Ce qu'elle fait | Sources |
 |---|---|---|
 | `00_meteo.py` | pluies horaires du département ; choix du poste le plus proche | Météo-France (data.gouv.fr) |
-| `01_relief.py` | relief au pas de 2 m | IGN, RGE ALTI |
+| `01_relief.py` | relief au pas de 2 m : LiDAR HD, complété par le RGE ALTI là où il manque | IGN, LiDAR HD, RGE ALTI |
 | `02_photos_batiments_routes.py` | photos aériennes classées, bâtiments, routes (1 m) | IGN, BD ORTHO, BD TOPO |
 | `03_cours_d_eau.py` | cours d'eau, plans d'eau, limites de la commune | IGN, BD TOPO |
 | `04_modele.py` | part imperméable, relief corrigé, creux | — |
@@ -158,7 +158,7 @@ l'état des sols récent. Les dossiers se changent par variables d'environnement
 - Les égouts sont représentés par une capacité moyenne, pas par le réseau réel.
 - La part imperméable vient de photos : un sol nu tassé, une ombre ou un arbre au-dessus
   d'un parking peuvent tromper.
-- Le relief de l'IGN ne voit ni les bordures de trottoir, ni les avaloirs, ni les murets.
+- Au pas de 2 m, le relief ne montre ni les bordures de trottoir, ni les avaloirs, ni les murets.
 - La faisabilité des travaux (sols, réseaux enterrés, usages, propriété) reste à vérifier
   sur place.
 
@@ -202,7 +202,7 @@ des données : [AVIS_DE_LICENCE.md](AVIS_DE_LICENCE.md).
 
 ## Sources et licences des données
 
-- IGN : RGE ALTI, BD ORTHO, BD TOPO — licence ouverte Etalab 2.0.
+- IGN : LiDAR HD, RGE ALTI, BD ORTHO, BD TOPO — licence ouverte Etalab 2.0.
 - Météo-France : données climatologiques horaires — licence ouverte Etalab 2.0.
 - Open-Meteo : prévisions des modèles Météo-France — CC BY 4.0.
 - geo.api.gouv.fr : noms des communes.

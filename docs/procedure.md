@@ -125,7 +125,7 @@ python chaine/lancer.py perimetres/morlaix.json --depuis 10
   de réseau d'eaux pluviales.
 - France métropolitaine seulement (Lambert 93, données IGN). Les débordements de rivières
   ne sont pas traités.
-- Sources, déjà citées sur la page : IGN (BD ORTHO, RGE ALTI, BD TOPO, licence ouverte
+- Sources, déjà citées sur la page : IGN (BD ORTHO, LiDAR HD, RGE ALTI, BD TOPO, licence ouverte
   Etalab 2.0), Météo-France (pluies horaires, licence ouverte Etalab 2.0), prévision
   Météo-France via Open-Meteo (CC BY 4.0).
 - La méthode est détaillée dans [methode.md](methode.md).

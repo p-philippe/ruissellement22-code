@@ -82,7 +82,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <h2 id="compare">Comparer avant et après</h2>
 <p>Le bouton « Comparer avant et après » donne les mètres de rue inondés, les bâtiments touchés, l’eau qui ruisselle et l’eau envoyée aux égouts, pour la même pluie.</p>
 <figure><a href="doc/5-avant-apres.jpg"><img src="doc/5-avant-apres.jpg" width="1800" height="1131" loading="lazy" alt="Tableau avant et après travaux"></a><figcaption>Averse de 22 mm en 1 h, sol moyen, autres cours, parkings et allées transformés à 50 %.</figcaption></figure>
-<p>Dans cet exemple, le centre-ville passe d’environ 390 m à 270 m de rues sous plus de 10 cm d’eau, et environ 42 000 m³ de ruissellement sont évités sur la commune. Les travaux sur les seuls sites repérés changent peu la hauteur d’eau : l’effet vient du nombre de surfaces traitées.</p>
+<p>Dans cet exemple, le centre-ville passe d’environ 320 m à 230 m de rues sous plus de 10 cm d’eau, et environ 42 000 m³ de ruissellement sont évités sur la commune. Les travaux sur les seuls sites repérés changent peu la hauteur d’eau : l’effet vient du nombre de surfaces traitées.</p>
 
 <h2 id="3d">Vue 3D</h2>
 <p>Le bouton « Vue 3D » montre le quartier en relief, avec les bâtiments à leur hauteur réelle et l’eau posée sur le terrain. On tourne, on zoome, on survole le sol pour lire la hauteur d’eau. Le relief est à l’échelle réelle ; on peut l’accentuer (×2, ×3) pour mieux voir les pentes.</p>
@@ -98,9 +98,9 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <h3>2. Ce qui ruisselle</h3>
 <p>Les photos aériennes de l’IGN, avec ses bâtiments et ses routes, classent le sol : imperméable (45 % de la commune), végétation (49 %), sol nu (6 %). Les surfaces imperméables rendent toute la pluie sauf 1,5 mm. La végétation et le sol nu en gardent une part qui dépend de l’état du sol, selon une méthode courante en hydrologie (les « numéros de courbe »). En zone bâtie, la capacité des égouts est retirée heure par heure.</p>
 <h3>3. Où l’eau coule</h3>
-<p>Le calcul va 1 km plus loin que les limites de la commune, pour compter l’eau qui arrive des communes voisines ; la carte et les chiffres s’arrêtent à la commune. L’eau suit la plus forte pente sur le relief de l’IGN, au pas de 2 m, et les bâtiments lui font obstacle. La quantité d’eau, la pente et la largeur d’écoulement donnent la hauteur. Les vallons qui reçoivent l’eau de plus de 1 km² sont écartés : ce sont des cours d’eau.</p>
+<p>Le calcul va 1 km plus loin que les limites de la commune, pour compter l’eau qui arrive des communes voisines ; la carte et les chiffres s’arrêtent à la commune. L’eau suit la plus forte pente sur le relief LiDAR HD de l’IGN, relevé par avion et ramené au pas de 2 m, et les bâtiments lui font obstacle. La quantité d’eau, la pente et la largeur d’écoulement donnent la hauteur. Les vallons qui reçoivent l’eau de plus de 1 km² sont écartés : ce sont des cours d’eau.</p>
 <h3>4. Où l’eau s’arrête</h3>
-<p>Les 2 900 creux du relief se remplissent, puis débordent vers l’aval. Les 15 creux de plus de 2,5 m (remblais de la voie ferrée et de la N12, carrière) sont ignorés.</p>
+<p>Les 4 300 creux du relief se remplissent, puis débordent vers l’aval. Les 44 creux de plus de 2,5 m (par exemple remblais de la voie ferrée et de la N12, carrière) sont ignorés.</p>
 <h3>5. Les surfaces à désimperméabiliser</h3>
 <p>42 cours d’école, parkings et places sont repérés dans les données de l’IGN, soit 15 ha imperméables. Les autres cours, parkings, allées et terrasses des zones bâties couvrent 397 ha. La part transformée absorbe ensuite la pluie comme un jardin.</p>
 
@@ -119,7 +119,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <li>La faisabilité des travaux (sols, réseaux enterrés, usages, propriété) reste à vérifier sur place.</li></ul>
 
 <h2 id="sources">Sources des données</h2>
-<ul><li>IGN : relief (RGE ALTI), photos aériennes (BD ORTHO), bâtiments, routes et équipements (BD TOPO), licence ouverte Etalab 2.0.</li>
+<ul><li>IGN : relief (LiDAR HD), photos aériennes (BD ORTHO), bâtiments, routes et équipements (BD TOPO), licence ouverte Etalab 2.0.</li>
 <li>Météo-France : pluies mesurées heure par heure, licence ouverte Etalab 2.0.</li>
 <li>Open-Meteo : prévisions des modèles Météo-France, CC BY 4.0.</li>
 <li>geo.api.gouv.fr : noms des communes.</li></ul>

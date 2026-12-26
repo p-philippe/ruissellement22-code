@@ -24,7 +24,7 @@ officiel, en français, est dans le fichier [LICENSE](LICENSE). Lui seul fait fo
 | Élément | Licence |
 |---|---|
 | Données calculées du site (`site/*.json`, `site/3d/`, images de carte) | Licence ouverte Etalab 2.0, comme leurs sources ; citer « IGN, Météo-France, Ruissellement22 » |
-| Données de l'IGN (RGE ALTI, BD ORTHO, BD TOPO) | Licence ouverte Etalab 2.0 |
+| Données de l'IGN (LiDAR HD, RGE ALTI, BD ORTHO, BD TOPO) | Licence ouverte Etalab 2.0 |
 | Pluies mesurées de Météo-France | Licence ouverte Etalab 2.0 |
 | Prévisions servies par Open-Meteo | CC BY 4.0 |
 | three.js (vue 3D, `site/lib/`) | MIT, texte dans [site/licences-tiers.txt](site/licences-tiers.txt) |
