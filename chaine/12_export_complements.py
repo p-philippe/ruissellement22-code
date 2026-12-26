@@ -61,6 +61,7 @@ M['lieu']=dict(nom=NOM,commune=PER.get('commune'),avis=bool(PER.get('avis')),air
   prevision=[PREVISION_LAT,PREVISION_LON],poste=P.get('poste'),
   exutoire=PER.get('exutoire'),creux_ignores=PER.get('creux_ignores'),sol=PER.get('sol_aujourdhui'),
   part=dict(imp=round(float(part[2]),3),veg=round(float(part[0]),3),nu=round(float(part[1]),3)),
+  relief=(lambda p:'LiDAR HD' if p>0.995 else 'LiDAR HD et RGE ALTI' if p>0.005 else 'RGE ALTI')(json.load(open(S+'dem2_source.json'))['lidar']),
   creux=M['nici'],exclus=M['nexcl'],sites=len(sites),sites_m2=round(sum(x['a'] for x in sites)),ds_m2=round(M['ds']['tot']))
 print('lieu',{k:v for k,v in M['lieu'].items() if k!='secteurs'})
 json.dump(M,open(OUT+'donnees.json','w'),separators=(',',':'),ensure_ascii=False)

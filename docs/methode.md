@@ -35,10 +35,13 @@ végétation (49 %), sol nu (6 %). Les valeurs sont ensuite moyennées au pas de
   plans d'eau et estuaire exclus. Un creux à cheval sur la limite est rempli en entier, mais
   seule sa partie dans la commune est montrée et comptée.
 
-- Relief RGE ALTI de l'IGN au pas de 2 m ; les bâtiments sont relevés de 1 m pour faire
-  obstacle ; les cours d'eau de la BD TOPO sont creusés.
-- Chaque carré envoie son eau vers le voisin le plus bas (méthode « D8 », bibliothèque
-  pysheds). Les surfaces amont sont cumulées séparément pour cinq groupes (imperméable
+- Relief LiDAR HD de l'IGN (relevé par avion au pas de 50 cm), moyenné au pas de 2 m ; là où il
+  n'est pas encore publié, RGE ALTI. À Saint-Brieuc, le LiDAR HD couvre toute la
+  zone. Les bâtiments sont relevés de 1 m pour faire obstacle ; les cours d'eau de la BD TOPO
+  sont creusés.
+- Chaque carré envoie son eau vers le voisin le plus bas (méthode « D8 »). À plat, dans un
+  creux rempli, l'eau va vers la sortie du creux ; le calcul vérifie que rien ne se perd en
+  route. Les surfaces amont sont cumulées séparément pour cinq groupes (imperméable
   en ville, imperméable hors ville, végétation et sol nu en ville, végétation hors ville,
   sol nu hors ville), ce
   qui permet à la page de recalculer le débit pour n'importe quelle pluie sans refaire le
@@ -51,9 +54,9 @@ végétation (49 %), sol nu (6 %). Les valeurs sont ensuite moyennées au pas de
 
 ## 4. Où l'eau s'arrête
 
-Les 2 900 creux du relief sont remplis dans l'ordre amont-aval : chacun reçoit son
+Les 4 300 creux du relief sont remplis dans l'ordre amont-aval : chacun reçoit son
 ruissellement et le trop-plein des creux en amont, puis déborde vers l'aval une fois
-plein. Les 15 creux de plus de 2,5 m (remblais de la voie ferrée et de la N12, carrière)
+plein. Les 44 creux de plus de 2,5 m (par exemple remblais de la voie ferrée et de la N12, carrière)
 sont ignorés.
 
 ## 5. Désimperméabiliser
