@@ -73,10 +73,10 @@
   "exutoire": "le Gouët, le Gouëdic ou la mer",
   "creux_ignores": "par exemple remblais de la voie ferrée et de la N12, carrière",
   "sol_aujourdhui": {
-    "valeur": 0.24,
-    "date": "2026-12-18",
-    "origine": "calculé sur le bassin voisin de l’Urne au 18 décembre 2026"
+    "valeur": 0.39,
+    "date": "2026-12-22"
   },
+  "sols": {"departement": "22", "poste": "22372001", "poste_nom": "Saint-Brieuc–Trémuson", "lat": 48.5365, "lon": -2.8532, "x1": 260, "reperes": [0.324, 0.673, 0.783]},
   "avis": true,
   "dossier_site": "site"
 }

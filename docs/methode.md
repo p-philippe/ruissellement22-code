@@ -12,8 +12,8 @@ de la fenêtre « Méthode » de la page, avec les valeurs utilisées.
 - **Pluies mesurées** : pluies horaires réelles du même poste.
 - **Prévision à 24 h et 48 h** : modèles Météo-France (AROME et ARPEGE) servis par
   Open-Meteo. Chaque valeur est la pluie de l'heure écoulée ; la fenêtre commence à l'heure
-  en cours. La page la recharge à l'ouverture puis toutes les heures ; à défaut elle prend la
-  copie de secours de `site/api/prevision.js`. Si aucune ne couvre la période, elle l'indique.
+  en cours. Le site la lit une fois par heure (`site/api/prevision.js` et
+  `site/api/_commune.js`) ; à défaut la page interroge Open-Meteo elle-même, puis vient la dernière copie gardée. Si aucune ne couvre la période, elle l'indique.
 
 ## 2. Ce qui ruisselle
 
@@ -24,9 +24,9 @@ végétation (49 %), sol nu (6 %). Les valeurs sont ensuite moyennées au pas de
 - **Surfaces imperméables** : ruissellement = pluie − 1,5 mm (petites flaques, mouillage).
 - **Végétation et sol nu** : méthode des « numéros de courbe » du service américain de
   conservation des sols, avec 61 pour la végétation et 86 pour le sol nu, ajustés selon
-  l'état du sol choisi (sec, moyen, gorgé d'eau).
-- **Égouts** : en zone bâtie seulement, une capacité en mm/h (réglable dans la page) est
-  retirée heure par heure du ruissellement des surfaces imperméables.
+  l'état des sols du moment (section 10), de sec à gorgé d'eau.
+- **Égouts** : en zone bâtie seulement, une capacité en mm/h, choisie dans la page parmi
+  trois hypothèses (saturés : 0 ; moyens : 10 ; en bon état : 20), est retirée heure par heure du ruissellement des surfaces imperméables.
 
 ## 3. Où l'eau coule
 
@@ -61,14 +61,16 @@ sont ignorés.
 
 ## 5. Désimperméabiliser
 
-- **Cours d'école, parkings et places** : 42 sites repérés dans la BD TOPO de l'IGN
+- **Un seul taux**, de 0 à 100 %, s'applique à toutes les surfaces imperméables des zones
+  bâties, hors routes et toits (cours, parkings, places, allées, terrasses) : 397 ha.
+- **Repères sur la carte** : 42 cours d'école, parkings et places, entourés d'un trait de
+  couleur, suivent le même taux que le reste. Ces sites sont repérés dans la BD TOPO de l'IGN
   (zones « Enseignement primaire », équipements « Parking », espaces publics de type
   place ou esplanade), dont le contour est connu. Les parcs et squares, surtout verts,
   ne sont pas retenus, ni les parkings que l'IGN ne marque que d'un carré de 5 m. On y
   retient les mètres carrés imperméables d'après les photos, hors bâtiments et hors d'une
-  bande de 2 m autour d'eux (débords de toit, murs) : 15 ha.
-- **Autres surfaces** : toutes les surfaces imperméables des zones bâties, hors routes et
-  toits (cours, parkings, allées, terrasses) : 397 ha.
+  bande de 2 m autour d'eux (débords de toit, murs) : 15 ha, dont 14 ha déjà comptés dans
+  les 397 ha (le reste est hors des zones bâties ou sur des rues).
 - La part transformée passe du groupe « imperméable en ville » au groupe « végétation
   et sol nu en ville », dans les débits cumulés comme dans les creux. Elle absorbe ensuite comme un
   jardin.
@@ -111,5 +113,25 @@ sont ignorés.
 - Trottoirs, bordures et grilles d'égout ne sont pas représentés un par un ; la capacité
   réelle des égouts est inconnue.
 - Toute la surface amont est supposée donner en même temps (pas de temps de parcours).
-- L'état des sols « Au 18 déc. » est celui calculé sur le bassin voisin de l'Urne au
-  18 décembre 2026.
+- L'état des sols est une valeur moyenne calculée, pas une mesure dans le sol, et il est le
+  même dans toute la commune.
+
+## 10. État des sols du jour
+
+`site/api/sols.js` le recalcule une fois par heure, avec la pluie tombée jusque-là. Les mesures
+sont relues chaque matin (passages programmés dans `site/vercel.json`). La carte utilise toujours
+cette valeur, quelle que soit la pluie choisie : il n'y a pas de réglage à la main. Un orage passé
+est donc rejoué sur les sols d'aujourd'hui, pas sur ceux du jour de l'orage. Si le calcul du jour
+manque, la page garde la dernière valeur connue, avec sa date et la mention « Pas à jour ». Sans
+calcul prévu pour le lieu, elle prend un sol moyen (0,5) et le dit.
+
+- Modèle : réservoir de sol de GR4J (INRAE), au pas de temps du jour, capacité 260 mm, valeur
+  calée sur le bassin voisin de l'Urne ; évaporation d'après la température (Oudin).
+- Données : pluie et température quotidiennes de Météo-France au poste de Trémuson (fichier
+  public, environ deux jours de retard), puis Open-Meteo jusqu'à l'heure en cours. Pour le jour entamé,
+  l'évaporation et le drainage sont comptés au prorata des heures écoulées depuis 6 h (UTC).
+- Échelle : 0, 0,5 et 1 sont les réserves dépassées 9 fois sur 10, 1 fois sur 2 et 1 fois sur
+  10 d'octobre à mars, de 1994 à 2026 (32, 67 et 78 % de la capacité ; script
+  `chaine/reperes_sols.py`).
+- Vérification : sur ces hivers, écart moyen de 0,05 avec le même calcul fait sur l'Urne
+  (corrélation 0,98). Le résultat ne dépend plus de la valeur de départ après un an.

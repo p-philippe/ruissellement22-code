@@ -108,7 +108,8 @@ Tout ce qui est propre au lieu est dans `perimetres/morlaix.json` :
 | `secteurs` | carrés comptés à part : `{"nom": …, "zone": [x0, y0, x1, y1]}` |
 | `exutoire` | où rejoint l'eau, en toutes lettres (ex. « le Gouët ou la mer ») |
 | `creux_ignores` | nature des creux de plus de 2,5 m écartés (remblais, carrières) |
-| `sol_aujourdhui` | `{"valeur": 0.24, "date": "2026-12-18", "origine": "…"}` : ajoute un bouton à cette date (0 sec, 1 détrempé) |
+| `sol_aujourdhui` | `{"valeur": 0.24, "date": "2026-12-18", "origine": "…"}` : état des sols utilisé par la carte et affiché avec cette date (0 sec, 1 détrempé) ; sans lui, sol moyen |
+| `lecture_commune` | adresse d'une lecture horaire partagée avec d'autres sites (facultatif). Sans elle, le site interroge Open-Meteo |
 | `avis` | `true` : montre le bouton « Avis » (demande la fonction `site/api/avis.js`, voir le README) |
 
 Puis relancer à partir de l'étape 10 (quelques secondes) ; à partir de 00 si la zone change,
