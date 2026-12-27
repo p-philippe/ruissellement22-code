@@ -59,13 +59,13 @@ cz=np.load(S+'cls1.npy')[:H*2,:W*2][np.repeat(np.repeat(mq,2,0),2,1)]; part=np.b
 M['lieu']=dict(nom=NOM,commune=PER.get('commune'),avis=bool(PER.get('avis')),aire=int(mq.sum())*4,km2=round(mq.sum()*4/1e6,2),
   secteurs=[dict(nom=sct['nom'],r=M['squares'][f's{i+1}']) for i,sct in enumerate(SECTEURS)],
   prevision=[PREVISION_LAT,PREVISION_LON],poste=P.get('poste'),
-  exutoire=PER.get('exutoire'),creux_ignores=PER.get('creux_ignores'),sol=PER.get('sol_aujourdhui'),
+  exutoire=PER.get('exutoire'),creux_ignores=PER.get('creux_ignores'),sol=PER.get('sol_aujourdhui'),sols=PER.get('sols',{}).get('poste_nom'),
   part=dict(imp=round(float(part[2]),3),veg=round(float(part[0]),3),nu=round(float(part[1]),3)),
   relief=(lambda p:'LiDAR HD' if p>0.995 else 'LiDAR HD et RGE ALTI' if p>0.005 else 'RGE ALTI')(json.load(open(S+'dem2_source.json'))['lidar']),
   creux=M['nici'],exclus=M['nexcl'],sites=len(sites),sites_m2=round(sum(x['a'] for x in sites)),ds_m2=round(M['ds']['tot']))
 print('lieu',{k:v for k,v in M['lieu'].items() if k!='secteurs'})
 json.dump(M,open(OUT+'donnees.json','w'),separators=(',',':'),ensure_ascii=False)
-json.dump(dict(nom=M['lieu']['nom'],prevision=M['lieu']['prevision']),open(OUT+'lieu.json','w'),ensure_ascii=False)   # lu par site/api/prevision.js
+json.dump(dict(nom=M['lieu']['nom'],prevision=M['lieu']['prevision'],sols=PER.get('sols'),lecture_commune=PER.get('lecture_commune')),open(OUT+'lieu.json','w'),ensure_ascii=False)   # lu par site/api/
 raw=base64.b64decode(FX['b'])+fs.astype('<u2').tobytes()
 FX['b']=base64.b64encode(raw).decode(); json.dump(FX,open(OUT+'flux.json','w'))
 import os; print({f:os.path.getsize(OUT+f)//1024 for f in os.listdir(OUT)})

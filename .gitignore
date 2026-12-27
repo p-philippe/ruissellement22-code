@@ -11,3 +11,6 @@ sites/
 
 # modules de la fonction des avis
 node_modules/
+
+# captures des tests
+captures/

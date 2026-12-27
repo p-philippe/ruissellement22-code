@@ -1,11 +1,25 @@
 {
   "regions": ["cdg1"],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Frame-Options", "value": "DENY" }
+    ] },
+    { "source": "/((?!etude\\.pdf).*)", "headers": [
+      { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" }
+    ] }
+  ],
   "crons": [
     { "path": "/api/prevision?maj=nuit", "schedule": "0 4 * * *" },
     { "path": "/api/prevision?maj=matin", "schedule": "0 6 * * *" },
     { "path": "/api/prevision?maj=midi", "schedule": "0 10 * * *" },
     { "path": "/api/prevision?maj=apres-midi", "schedule": "0 13 * * *" },
     { "path": "/api/prevision?maj=soir", "schedule": "0 17 * * *" },
-    { "path": "/api/prevision?maj=minuit", "schedule": "0 22 * * *" }
+    { "path": "/api/prevision?maj=minuit", "schedule": "0 22 * * *" },
+    { "path": "/api/sols?maj=nuit", "schedule": "0 5 * * *" },
+    { "path": "/api/sols?maj=matin", "schedule": "0 7 * * *" },
+    { "path": "/api/sols?maj=matinee", "schedule": "0 9 * * *" },
+    { "path": "/api/sols?maj=midi", "schedule": "0 12 * * *" }
   ]
 }

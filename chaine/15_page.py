@@ -7,7 +7,7 @@ donnees.json au chargement : il n'y a rien d'autre à changer à la main.
 import os, re, shutil
 from config import SITE, MODELE_SITE, NOM
 
-FICHIERS = ['index.html', 'vue3d.js', 'procedure.html', 'documentation.html', 'licence.html', 'licence.txt', 'licences-tiers.txt', 'favicon.svg', 'favicon.ico', 'favicon-32.png',
+FICHIERS = ['index.html', 'vue3d.js', 'procedure.html', 'documentation.html', 'etude.html', 'etude.pdf', 'licence.html', 'licence.txt', 'licences-tiers.txt', 'favicon.svg', 'favicon.ico', 'favicon-32.png',
             'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']
 memes = os.path.realpath(SITE) == os.path.realpath(MODELE_SITE)
 if not memes:
@@ -20,5 +20,7 @@ p = SITE + 'index.html'; s = open(p, encoding='utf-8').read()
 s = re.sub(r'<title>[^<]*</title>', f'<title>Ruissellement22 — démonstrateur · {NOM}</title>', s, count=1)
 s = re.sub(r'(<meta name="claude:search" content="Simulateur interactif de ruissellement à )[^:]*( :)', rf'\g<1>{NOM}\2', s, count=1)
 s = re.sub(r'(aria-label="Carte de )[^:]*( :)', rf'\g<1>{NOM}\2', s, count=1)
+# mentions légales : propres à ruissellement22.vercel.app ; une copie a son éditeur et son hébergeur, à indiquer par lui
+if not memes: s = re.sub(r' *<p class="note" id="mentions">.*?</p>\n', '', s, count=1)
 open(p, 'w', encoding='utf-8').write(s)
 print('page prête dans', SITE, '(modèle recopié)' if not memes else '(dossier modèle : titre seul)')

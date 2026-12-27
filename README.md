@@ -2,8 +2,7 @@
 
 **Où va l'eau quand il pleut fort ?** Ruissellement22 est un démonstrateur : **une carte rue par rue de l'eau qui ne s'infiltre pas**, à Saint-Brieuc
 (toute la commune, 19 km², au pas de 2 m), selon la pluie choisie ou la pluie prévue, et **ce que changeraient
-des travaux de désimperméabilisation** (cours d'école, parkings, places, autres cours et
-allées).
+des travaux de désimperméabilisation** (cours, parkings, places, allées et terrasses).
 
 Le sujet n'est pas le débordement des rivières, mais l'eau de pluie qui ruisselle sur les
 toits, les routes et les sols qui boivent mal, puis s'accumule dans les rues et les creux.
@@ -11,8 +10,8 @@ toits, les routes et les sols qui boivent mal, puis s'accumule dans les rues et 
 ![Vue d'ensemble de la commune : hauteur d'eau dans les rues pour une averse de 22 mm en 1 h](docs/captures/1-vue-ensemble.jpg)
 
 *Toutes les images montrent la même averse type : 22 mm en une heure (une pluie qui revient
-tous les 35 ans environ), sol moyen, égouts à 10 mm/h. « Après travaux » : 30 % des cours
-d'école, parkings et places, et 50 % des autres cours, parkings et allées. À l'ouverture, la
+tous les 35 ans environ), sol moyen, égouts à 10 mm/h. « Après travaux » : 50 % des cours,
+parkings, places, allées et terrasses des zones bâties. À l'ouverture, la
 page montre plutôt la pluie prévue pour les prochaines 24 h ; par temps sec, la carte est
 donc sans eau.*
 
@@ -28,17 +27,17 @@ donc sans eau.*
 
   puis ouvrir <http://localhost:8000>. Ici, la prévision à 24 h et 48 h est rechargée à
   l'ouverture de la page puis toutes les heures (Open-Meteo, modèles Météo-France). Sur
-  Vercel, `site/api/prevision.js` en garde une copie de secours, mise à jour par les
-  passages programmés de `site/vercel.json` (dès 4 h UTC). Une prévision trop ancienne est
-  signalée et n'est jamais montrée comme celle du jour.
+  Vercel, `site/api/prevision.js` et `site/api/sols.js` la lisent une fois par heure pour tous
+  les visiteurs (`site/api/_commune.js`) ; les passages programmés de `site/vercel.json` en gardent une
+  copie de secours. Une prévision trop ancienne est signalée et n'est jamais montrée comme celle du jour.
 
 ## Ce que montre la page
 
 | | |
 |---|---|
-| ![Centre-ville](docs/captures/2-centre-ville.jpg) | **Choisir la pluie** : une averse type, une pluie mesurée par le passé, une pluie « tous les 10, 30 ou 100 ans », ou la prévision à 24 h / 48 h. Régler l'état des sols (secs, moyens, gorgés d'eau) et ce que les égouts peuvent avaler. |
+| ![Centre-ville](docs/captures/2-centre-ville.jpg) | **Choisir la pluie** : une averse type, une pluie mesurée par le passé, une pluie « tous les 10, 30 ou 100 ans », ou la prévision à 24 h / 48 h. Choisir l'état des égouts : saturés, moyens ou en bon état (0, 10 ou 20 mm/h). L'état des sols, lui, est calculé chaque heure d'après la météo et affiché avec sa date. |
 | ![Une rue de près](docs/captures/3-rue-zoom.jpg) | **Chercher une rue** : la carte s'y centre et l'encadre. Les points rouges signalent un bâtiment avec 20 cm d'eau ou plus contre un mur. |
-| ![Surfaces après travaux](docs/captures/4-surfaces-apres-travaux.jpg) | **Désimperméabiliser** : les 42 cours d'école, parkings et places repérés dans la BD TOPO et, d'un seul curseur, les autres cours, parkings et allées. Le calque « Surfaces imperméables » montre en vert ce qui serait rendu perméable. |
+| ![Surfaces après travaux](docs/captures/4-surfaces-apres-travaux.jpg) | **Désimperméabiliser** : un seul curseur règle la part rendue perméable des cours, parkings, places, allées et terrasses des zones bâties, hors rues et toits. La carte passe « après travaux » dès qu'il bouge ; un bouton permet de revoir l'avant. Le calque « Surfaces imperméables » montre en vert ce qui serait rendu perméable. |
 | ![Avant et après travaux](docs/captures/5-avant-apres.jpg) | **Comparer avant et après** à pluie et égouts identiques : mètres de rue inondés, bâtiments touchés, volume ruisselé, volume envoyé aux égouts. |
 
 **Vue 3D** : le bouton « Vue 3D » montre le quartier affiché en relief (de 0,5 à 1,2 km de
@@ -65,12 +64,12 @@ Elle s'utilise aussi sur téléphone :
 
 Avec une averse type de 22 mm en une heure, sol moyen et égouts à 10 mm/h, le centre-ville
 compte environ 320 m de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
-autres cours, parkings et allées, en plus des cours d'école, parkings et places repérés, ramène ce chiffre
-à environ 230 m et évite environ 42 000 m³ de ruissellement sur la commune.
+cours, parkings, places, allées et terrasses des zones bâties ramène ce chiffre
+à environ 240 m et évite environ 41 000 m³ de ruissellement sur la commune.
 
-Les travaux sur ces seuls sites changent peu la hauteur d'eau dans les
-rues (au plus quelques centimètres) : ils sont petits devant tout ce qui ruisselle en
-amont. C'est un résultat en soi : l'effet vient du nombre de surfaces traitées.
+Traiter seulement les 42 cours d'école, parkings et places repérés dans la BD TOPO (15 ha sur
+397) changerait peu la hauteur d'eau dans les rues : ils sont petits devant tout ce qui
+ruisselle en amont. L'effet vient du nombre de surfaces traitées.
 
 ## Comment c'est calculé
 
@@ -90,6 +89,16 @@ En bref (détails dans [docs/methode.md](docs/methode.md)) :
 
 Tout le calcul lourd est fait à l'avance. La page ne fait que recombiner les résultats
 selon la pluie et les réglages : elle répond en une fraction de seconde.
+
+## Vérifier que le site marche
+
+`tests/page.mjs` ouvre toutes les pages dans un vrai navigateur, sur ordinateur et téléphone, et
+vérifie que la carte suit la pluie choisie :
+
+```bash
+npm install --no-save playwright && npx playwright install chromium
+node tests/page.mjs site captures/
+```
 
 ## La chaîne de calcul
 
@@ -142,7 +151,7 @@ sont pas suivis par git.
 Tout ce qui est propre à un lieu est dans son fichier `perimetres/<lieu>.json` : nom,
 zone (Lambert 93), département, poste Météo-France de référence, point de la prévision,
 secteurs comptés à part, et en option l'exutoire, la nature des grands creux écartés et
-l'état des sols récent. Les dossiers se changent par variables d'environnement :
+l'état des sols (`sol_aujourdhui`, et `sols` pour le calcul horaire par `site/api/sols.js`). Les dossiers se changent par variables d'environnement :
 
 | Variable | Par défaut | Rôle |
 |---|---|---|
