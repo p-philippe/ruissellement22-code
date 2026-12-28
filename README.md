@@ -10,7 +10,7 @@ toits, les routes et les sols qui boivent mal, puis s'accumule dans les rues et 
 ![Vue d'ensemble de la commune : hauteur d'eau dans les rues pour une averse de 22 mm en 1 h](docs/captures/1-vue-ensemble.jpg)
 
 *Toutes les images montrent la même averse type : 22 mm en une heure (une pluie qui revient
-tous les 35 ans environ), sol moyen, égouts à 10 mm/h. « Après travaux » : 50 % des cours,
+tous les 35 ans environ), sol plutôt sec (état du 28 décembre 2026), égouts à 10 mm/h. « Après travaux » : 50 % des cours,
 parkings, places, allées et terrasses des zones bâties. À l'ouverture, la
 page montre plutôt la pluie prévue pour les prochaines 24 h ; par temps sec, la carte est
 donc sans eau.*
@@ -62,10 +62,10 @@ Elle s'utilise aussi sur téléphone :
 
 ### Ce que dit l'exemple
 
-Avec une averse type de 22 mm en une heure, sol moyen et égouts à 10 mm/h, le centre-ville
+Avec une averse type de 22 mm en une heure, sol plutôt sec et égouts à 10 mm/h, le centre-ville
 compte environ 320 m de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
 cours, parkings, places, allées et terrasses des zones bâties ramène ce chiffre
-à environ 240 m et évite environ 41 000 m³ de ruissellement sur la commune.
+à environ 230 m et évite environ 41 000 m³ de ruissellement sur la commune.
 
 Traiter seulement les 42 cours d'école, parkings et places repérés dans la BD TOPO (15 ha sur
 397) changerait peu la hauteur d'eau dans les rues : ils sont petits devant tout ce qui
@@ -83,7 +83,7 @@ En bref (détails dans [docs/methode.md](docs/methode.md)) :
 2. **Ce que prennent les égouts** : en ville, une capacité en millimètres par heure est
    retirée heure par heure.
 3. **Où va l'eau** : elle suit la plus forte pente sur le relief de l'IGN au pas de 2 m, les
-   bâtiments faisant obstacle. Le débit cumulé donne une hauteur d'eau, étalée sur la
+   bâtiments faisant obstacle ; dans un creux rempli, elle va au plus direct vers la sortie. Le débit cumulé donne une hauteur d'eau, étalée sur la
    largeur de la rue.
 4. **Où elle s'arrête** : les 4 300 creux du relief se remplissent puis débordent vers l'aval.
 

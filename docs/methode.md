@@ -40,8 +40,8 @@ végétation (49 %), sol nu (6 %). Les valeurs sont ensuite moyennées au pas de
   zone. Les bâtiments sont relevés de 1 m pour faire obstacle ; les cours d'eau de la BD TOPO
   sont creusés.
 - Chaque carré envoie son eau vers le voisin le plus bas (méthode « D8 »). À plat, dans un
-  creux rempli, l'eau va vers la sortie du creux ; le calcul vérifie que rien ne se perd en
-  route. Les surfaces amont sont cumulées séparément pour cinq groupes (imperméable
+  creux rempli, l'eau va vers la sortie du creux par le chemin le plus direct, en
+  contournant les bâtiments ; le calcul vérifie que rien ne se perd en route. Les surfaces amont sont cumulées séparément pour cinq groupes (imperméable
   en ville, imperméable hors ville, végétation et sol nu en ville, végétation hors ville,
   sol nu hors ville), ce
   qui permet à la page de recalculer le débit pour n'importe quelle pluie sans refaire le
