@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prevision} from '../site/api/prevision.js';
 import {prolonger, reserve} from '../site/api/sols.js';
+import lieu from '../site/lieu.json' with {type: 'json'};
 
 const H = 36e5, J = 24 * H, utc = s => Date.parse(s + ':00Z');
 // lecture du 12 au 29/12, de 0 h à 0 h (Paris), comme la lecture commune du 26/12
@@ -39,4 +40,20 @@ test('sols : une heure manquante arrête le calcul au dernier jour complet', () 
 test('sols : peu avant ou après 6 h, pas de saut', () => {
   const m = meteo(.3), a = prolonger(base, m, utc('2026-12-26T06:10')), b = prolonger(base, m, utc('2026-12-26T07:10'));
   assert.ok(Math.abs(a.s - b.s) < 1);
+});
+
+// Au démarrage, la page demande la pluie et les sols en même temps : la seconde demande attend la lecture en cours.
+test('deux demandes simultanées partagent la même lecture', async t => {
+  const h = Math.floor(Date.now() / 36e5) * 3600;
+  let lectures = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    lectures++;
+    await new Promise(r => setTimeout(r, 20));
+    const hourly = {time: [h], rain: [0], showers: [0], precipitation: [0], temperature_2m: [8]};
+    return Response.json({hourly, ville: {lu_le: new Date().toISOString(), calcul: h, hourly}});
+  });
+  const {meteoDuLieu} = await import('../site/api/_commune.js?simultanees');
+  const [a, b] = await Promise.all([meteoDuLieu(), meteoDuLieu()]);
+  assert.equal(a, b);
+  assert.equal(lectures, lieu.lecture_commune ? 1 : 2);   // en direct : la prévision, puis la date du calcul
 });

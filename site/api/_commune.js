@@ -4,7 +4,7 @@
 import lieu from '../lieu.json' with {type: 'json'};
 
 const H = 36e5, OM = 'https://api.open-meteo.com', [LAT, LON] = lieu.prevision;
-let memo = null, essai = 0;
+let memo = null, essai = 0, enCours = null;
 
 const lire = async (u, ms) => { const r = await fetch(u, {signal: AbortSignal.timeout(ms)}); if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); };
 
@@ -28,9 +28,12 @@ export async function meteoDuLieu() {
   if (memo && Date.now() - memo.recu < H) return memo;
   if (Date.now() - essai > 2 * 60e3) {   // une lecture commune de plus d'une heure va être remplacée : on la redemande, sans insister
     essai = Date.now();
-    const n = await commune() || await directe().catch(e => { console.error('Open-Meteo', e?.message); return null; });
-    if (n && (!memo || n.recu > memo.recu)) memo = n;
+    enCours = (async () => {
+      const n = await commune() || await directe().catch(e => { console.error('Open-Meteo', e?.message); return null; });
+      if (n && (!memo || n.recu > memo.recu)) memo = n;
+    })().finally(() => { enCours = null; });
   }
+  await enCours;   // une demande arrivée pendant la lecture l'attend au lieu d'échouer
   if (memo && Date.now() - memo.recu < 3 * H) return memo;
   throw Error('météo non lue');
 }
