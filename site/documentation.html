@@ -57,7 +57,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 </div></header>
 <main class="wrap">
 <h1>Documentation</h1>
-<p class="lead">Ce que montre Ruissellement22, comment s’en servir et comment c’est calculé. Les images et les chiffres sont ceux de Saint-Brieuc, sur toute la commune. Les images montrent toutes la même averse : 22 mm en une heure, sol moyen.</p>
+<p class="lead">Ce que montre Ruissellement22, comment s’en servir et comment c’est calculé. Les images et les chiffres sont ceux de Saint-Brieuc, sur toute la commune. Les images montrent toutes la même averse : 22 mm en une heure, sol plutôt sec (état du 28 décembre 2026).</p>
 <div class="card"><ul class="toc"><li><a href="#montre">Ce que montre le site</a></li><li><a href="#pluie">Choisir la pluie</a></li><li><a href="#rue">Chercher une rue</a></li><li><a href="#travaux">Désimperméabiliser</a></li><li><a href="#compare">Comparer avant et après</a></li><li><a href="#3d">Vue 3D</a></li><li><a href="#profil">Profil de rue</a></li><li><a href="#methode">Méthode de calcul</a></li><li><a href="#etude">L’étude de départ</a></li><li><a href="#ville">Faire la carte d’une autre ville</a></li><li><a href="#limites">Limites</a></li><li><a href="#sources">Sources des données</a></li><li><a href="#avis">Donner son avis</a></li><li><a href="#licence">Code source et licence libre</a></li></ul></div>
 
 <h2 id="montre">Ce que montre le site</h2>
@@ -73,7 +73,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 
 <h2 id="rue">Chercher une rue</h2>
 <p>Tapez le nom d’une rue : la carte s’y place. Les points rouges signalent un bâtiment avec 20 cm d’eau ou plus contre un mur.</p>
-<figure><a href="doc/3-rue-zoom.jpg"><img src="doc/3-rue-zoom.jpg" width="1758" height="1060" loading="lazy" alt="Une rue vue de près"></a><figcaption>Averse de 22 mm en 1 h, sol moyen, sans travaux.</figcaption></figure>
+<figure><a href="doc/3-rue-zoom.jpg"><img src="doc/3-rue-zoom.jpg" width="1758" height="1060" loading="lazy" alt="Une rue vue de près"></a><figcaption>Averse de 22 mm en 1 h, sol plutôt sec, sans travaux.</figcaption></figure>
 
 <h2 id="travaux">Désimperméabiliser</h2>
 <p>Un seul curseur règle la part des surfaces rendues perméables : cours, parkings, places, allées et terrasses des zones bâties, hors rues et toits. Dès qu’on le bouge, la carte et les chiffres passent « après travaux » ; un bouton sur la carte permet de revoir la situation d’avant. La carte « Surfaces imperméables » montre en vert ce qui le deviendrait.</p>
@@ -81,8 +81,8 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 
 <h2 id="compare">Comparer avant et après</h2>
 <p>Le bouton « Comparer avant et après » donne les mètres de rue inondés, les bâtiments touchés, l’eau qui ruisselle et l’eau envoyée aux égouts, pour la même pluie.</p>
-<figure><a href="doc/5-avant-apres.jpg"><img src="doc/5-avant-apres.jpg" width="1800" height="1131" loading="lazy" alt="Tableau avant et après travaux"></a><figcaption>Averse de 22 mm en 1 h, sol moyen, taux global de désimperméabilisation de 50 %.</figcaption></figure>
-<p>Dans cet exemple, le centre-ville passe d’environ 320 m à 240 m de rues sous plus de 10 cm d’eau, et environ 41 000 m³ de ruissellement sont évités sur la commune. L’effet vient du nombre de surfaces traitées.</p>
+<figure><a href="doc/5-avant-apres.jpg"><img src="doc/5-avant-apres.jpg" width="1800" height="1131" loading="lazy" alt="Tableau avant et après travaux"></a><figcaption>Averse de 22 mm en 1 h, sol plutôt sec, taux global de désimperméabilisation de 50 %.</figcaption></figure>
+<p>Dans cet exemple, le centre-ville passe d’environ 320 m à 230 m de rues sous plus de 10 cm d’eau, et environ 41 000 m³ de ruissellement sont évités sur la commune. L’effet vient du nombre de surfaces traitées.</p>
 
 <h2 id="3d">Vue 3D</h2>
 <p>Le bouton « Vue 3D » montre le quartier en relief, avec les bâtiments à leur hauteur réelle et l’eau posée sur le terrain. On tourne, on zoome, on survole le sol pour lire la hauteur d’eau. Le relief est à l’échelle réelle ; on peut l’accentuer (×2, ×3) pour mieux voir les pentes.</p>
@@ -90,7 +90,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 
 <h2 id="profil">Profil de rue</h2>
 <p>Un clic sur une rue affiche sa pente et la hauteur d’eau tout du long, du point le plus haut au plus bas. Après travaux, la situation d’avant est rappelée en pointillés.</p>
-<figure><a href="doc/8-profil-de-rue.jpg"><img src="doc/8-profil-de-rue.jpg" width="1800" height="1125" loading="lazy" alt="Profil d’une rue"></a><figcaption>Averse de 22 mm en 1 h, sol moyen, après travaux (taux global de 50 %).</figcaption></figure>
+<figure><a href="doc/8-profil-de-rue.jpg"><img src="doc/8-profil-de-rue.jpg" width="1800" height="1125" loading="lazy" alt="Profil d’une rue"></a><figcaption>Averse de 22 mm en 1 h, sol plutôt sec, après travaux (taux global de 50 %).</figcaption></figure>
 
 <h2 id="methode">Méthode de calcul</h2>
 <h3>1. La pluie, heure par heure</h3>
@@ -98,7 +98,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <h3>2. Ce qui ruisselle</h3>
 <p>Les photos aériennes de l’IGN, avec ses bâtiments et ses routes, classent le sol : imperméable (45 % de la commune), végétation (49 %), sol nu (6 %). Les surfaces imperméables rendent toute la pluie sauf 1,5 mm. La végétation et le sol nu en gardent une part qui dépend de l’état du sol, selon une méthode courante en hydrologie (les « numéros de courbe »). En zone bâtie, la capacité des égouts est retirée heure par heure.</p>
 <h3>3. Où l’eau coule</h3>
-<p>Le calcul va 1 km plus loin que les limites de la commune, pour compter l’eau qui arrive des communes voisines ; la carte et les chiffres s’arrêtent à la commune. L’eau suit la plus forte pente sur le relief LiDAR HD de l’IGN, relevé par avion et ramené au pas de 2 m, et les bâtiments lui font obstacle. La quantité d’eau, la pente et la largeur d’écoulement donnent la hauteur. Les vallons qui reçoivent l’eau de plus de 1 km² sont écartés : ce sont des cours d’eau.</p>
+<p>Le calcul va 1 km plus loin que les limites de la commune, pour compter l’eau qui arrive des communes voisines ; la carte et les chiffres s’arrêtent à la commune. L’eau suit la plus forte pente sur le relief LiDAR HD de l’IGN, relevé par avion et ramené au pas de 2 m, et les bâtiments lui font obstacle. Dans un creux rempli, où la surface est plate, elle va au plus direct vers la sortie. La quantité d’eau, la pente et la largeur d’écoulement donnent la hauteur. Les vallons qui reçoivent l’eau de plus de 1 km² sont écartés : ce sont des cours d’eau.</p>
 <h3>4. Où l’eau s’arrête</h3>
 <p>Les 4 300 creux du relief se remplissent, puis débordent vers l’aval. Les 44 creux de plus de 2,5 m (par exemple remblais de la voie ferrée et de la N12, carrière) sont ignorés.</p>
 <h3>5. Les surfaces à désimperméabiliser</h3>

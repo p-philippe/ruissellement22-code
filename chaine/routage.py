@@ -1,9 +1,10 @@
 """Remplissage des creux et directions de l'eau, sans perte.
 
 Chaque cellule envoie son eau vers le voisin le plus bas du relief rempli. À plat (dans un creux
-rempli), elle l'envoie vers la cellule par laquelle le remplissage est arrivé, donc toujours vers
-la sortie du creux. La méthode de pysheds employée auparavant laissait dans les grands creux des
-cellules sans sortie, où l'eau disparaissait.
+rempli), elle l'envoie vers la sortie du creux par le chemin le plus direct, en contournant les
+obstacles. Suivre l'ordre du remplissage, comme avant, donnait de grands zigzags en diagonale sans
+rapport avec le terrain. La méthode de pysheds employée auparavant laissait dans les grands creux
+des cellules sans sortie, où l'eau disparaissait.
 """
 import heapq
 import numba as nb
@@ -46,6 +47,58 @@ def _aval(f, par):
 
 
 @nb.njit
+def _voit(f, bas, i, p):
+    """Vrai si le segment entre les cellules i et p reste dans la même surface plate."""
+    W = f.shape[1]; y, x, dy, dx = i // W, i % W, p // W - i // W, p % W - i % W; n = max(abs(dy), abs(dx))
+    if n > 400: return False                             # 800 m : borne le temps de calcul
+    for s in range(1, n):
+        a, b = int(np.round(y + dy * s / n)), int(np.round(x + dx * s / n))
+        if bas[a, b] or f[a, b] != f[y, x]: return False
+    return True
+
+
+@nb.njit
+def _droit(f, d0):
+    """Surfaces plates : chaque cellule vise la sortie, ou le coin d'obstacle à contourner (repère)."""
+    H, W = f.shape; d = d0.copy(); n = H * W
+    bas = np.ones((H, W), np.bool_)                      # cellule qui a un voisin plus bas, ou bord de la zone
+    for r in range(1, H - 1):
+        for c in range(1, W - 1): i = d0[r * W + c]; bas[r, c] = f[r, c] - f[i // W, i % W] > 1e-9
+    cout = np.full(n, np.inf); rep = np.full(n, -1, np.int64); fait = np.zeros(n, np.bool_)
+    q = [(0.0, 0)]; q.pop()
+    for r in range(1, H - 1):
+        for c in range(1, W - 1):
+            if bas[r, c]: continue
+            for a in range(r - 1, r + 2):
+                for b in range(c - 1, c + 2):
+                    j = a * W + b
+                    if bas[a, b] and f[a, b] == f[r, c] and cout[j] > 0:
+                        cout[j] = 0.0; rep[j] = j; heapq.heappush(q, (0.0, j))
+    while q:
+        co, i = heapq.heappop(q)
+        if fait[i] or co > cout[i]: continue
+        fait[i] = True; r, c, p = i // W, i % W, rep[i]
+        if not bas[r, c]:                                # voisin déjà traité le plus proche de la ligne vers le repère
+            vy, vx = p // W - r, p % W - c; m = np.inf
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    j = (r + dy) * W + c + dx
+                    if fait[j] and cout[j] < co and f[r + dy, c + dx] == f[r, c]:
+                        e = abs(dy * vx - dx * vy) / (vy * vy + vx * vx) ** 0.5 + (0 if dy * vy + dx * vx > 0 else 10)
+                        if e < m - 1e-9: m = e; d[i] = j
+        for a in range(max(r - 1, 1), min(r + 2, H - 1)):
+            for b in range(max(c - 1, 1), min(c + 2, W - 1)):
+                j = a * W + b
+                if bas[a, b] or fait[j] or f[a, b] != f[r, c]: continue
+                k = p; v = cout[p] + ((a - p // W) ** 2 + (b - p % W) ** 2) ** 0.5
+                if v >= cout[j]: continue
+                if p != i and not _voit(f, bas, j, p): k = i; v = co + (2 ** 0.5 if a != r and b != c else 1.0)
+                v = max(v, co + 1e-6)                    # coût toujours croissant : aucune boucle possible
+                if v < cout[j]: cout[j] = v; rep[j] = k; heapq.heappush(q, (v, j))
+    return d
+
+
+@nb.njit
 def _cumul(d, a):
     n = len(d); ind = np.zeros(n, np.int32); fait = 0
     for i in range(n):
@@ -61,7 +114,7 @@ def _cumul(d, a):
 
 def ecoulement(zb):
     """Relief rempli, cellule aval de chaque cellule (-1 : bord de la zone) et codes D8 (0 : bord)."""
-    f, par = _remplir(np.ascontiguousarray(zb, np.float64)); d = _aval(f, par); H, W = zb.shape
+    f, par = _remplir(np.ascontiguousarray(zb, np.float64)); d = _droit(f, _aval(f, par)); H, W = zb.shape
     pas = d - np.arange(H * W); fd = np.zeros(H * W, np.int16)
     for k, (dy, dx) in DIRS.items(): fd[(d >= 0) & (pas == dy * W + dx)] = k
     bord = np.ones((H, W), bool); bord[1:-1, 1:-1] = False
