@@ -229,7 +229,7 @@ td.gn{color:var(--green);font-weight:700}
   </section>
 
   <section class="ctl">
-    <div class="line" style="margin:0"><span class="label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18M3 17.5h18"/><path d="M12 13V7"/><path d="M12 9c0-2.5 2-4 5-4 0 2.5-2 4-5 4zM12 10.5C12 8.5 10.5 7 8 7c0 2 1.5 3.5 4 3.5z"/></svg></i>État des sols</span><output id="sv" style="font-size:16px">–</output></div>
+    <div class="line" style="margin:0"><span class="label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18M3 17.5h18"/><path d="M12 13V7"/><path d="M12 9c0-2.5 2-4 5-4 0 2.5-2 4-5 4zM12 10.5C12 8.5 10.5 7 8 7c0 2 1.5 3.5 4 3.5z"/></svg></i>Sols face aux hivers</span><output id="sv" style="font-size:16px">–</output></div>
     <p class="hint fr" id="solInfo" hidden></p>
   </section>
 
@@ -390,7 +390,7 @@ const solJ=d=>Date.parse(d+'T12:00Z')/1e3,solOk=()=>{const d=M.lieu.sol.date;ret
 function montrerSol(){const o=M.lieu.sol,q=$('solInfo');if(!o){q.hidden=false;q.className='hint';q.textContent='Valeur moyenne par défaut : l’état du jour n’est pas calculé pour ce lieu.';$('mSol').textContent='';return}
   const m=o.mesures||o.date,de=o.poste||M.lieu.sols,src=de?`calculé avec la pluie et la température mesurées à ${de}${m?` jusqu’au ${jour(solJ(m))}`:''}${o.jusqua&&o.date>m?`, puis la pluie du modèle météo jusqu’à ${heure(o.jusqua/1e3)}`:o.date&&o.date>m?', complétées par le modèle météo':''}`:o.origine||'';
   q.hidden=!o.date;const fin=t=>t.replace(/\.?$/,'.');q.className='hint fr '+(solOk()?'ajour':solEssai?'vieux':'');q.innerHTML=solOk()?`<b>À jour</b>, ${esc(fin(src))}`:solEssai||!M.lieu.sols?`<b>Pas à jour</b> : ${esc(fin(src))}`:'Vérification de l’état des sols…';
-  $('mSol').textContent=src?`L’état des sols (${nomSol().toLowerCase()}) est ${fin(src)}`:''}
+  $('mSol').textContent=src?`« Sols face aux hivers » : réserve en eau du sol (${nomSol().toLowerCase()}), comparée aux hivers passés. Elle est ${fin(src)} À ne pas confondre avec l’eau présente dans le sol à cette heure, ni avec une comparaison sur les 30 derniers jours : ces mesures peuvent différer sans se contredire.`:''}
 let solVu=0,solEssai=false;async function majSol(){if(!M.lieu.sols||Date.now()-solVu<36e5)return;try{const r=await fetch('api/sols',{signal:AbortSignal.timeout(25000)});if(!r.ok)return;const n=await r.json();if(!(n.valeur>=0&&n.valeur<=1)||!n.date||n.date<M.lieu.sol.date)return;
   solVu=Date.now();M.lieu.sol=n;sched()}catch(e){}finally{solEssai=true;montrerSol()}}
 const solDef=()=>M.lieu.sol?+M.lieu.sol.valeur:0.5;   // sans calcul pour ce lieu : sol moyen
@@ -792,8 +792,8 @@ let QF,MX0,MX1,MXC;
   // Prévision à l'ouverture, puis une fois par heure tant que la page reste ouverte : celle du site (api/prevision,
   // lue une fois par heure pour tous) ; si elle manque ou date de plus de 2 h, la page interroge Open-Meteo elle-même.
   const lireJ=async(u,ms)=>{const r=await fetch(u,{signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error(r.status);return r.json()},OM='https://api.open-meteo.com';
-  const direct=async()=>{const [d,c]=await Promise.all([lireJ(`${OM}/v1/forecast?latitude=${M.lieu.prevision[0]}&longitude=${M.lieu.prevision[1]}&hourly=rain,showers&forecast_days=4&timeformat=unixtime&timezone=Europe%2FParis&models=meteofrance_seamless`,8000),lireJ(OM+'/data/meteofrance_arome_france0025/static/meta.json',4000).catch(()=>null)]);
-    const {time:T,rain:a,showers:b}=d.hourly,h=[];for(let i=0;i<T.length&&a[i]!=null;i++)h.push(Math.round((a[i]+(b&&b[i]||0))*100)/100);if(h.length<48)throw Error('incomplet');
+  const direct=async()=>{const [d,c]=await Promise.all([lireJ(`${OM}/v1/forecast?latitude=${M.lieu.prevision[0]}&longitude=${M.lieu.prevision[1]}&hourly=precipitation&forecast_days=4&timeformat=unixtime&timezone=Europe%2FParis`,8000),lireJ(OM+'/data/meteofrance_arome_france0025/static/meta.json',4000).catch(()=>null)]);
+    const {time:T,precipitation:a}=d.hourly,h=[];for(let i=0;i<T.length&&a[i]!=null;i++)h.push(a[i]);if(h.length<48)throw Error('incomplet');
     return {t0:T[0]-3600,h,recu:Date.now(),calcul:c&&c.last_run_initialisation_time||null}};   // chaque valeur est la pluie de l'heure écoulée
   let dern=0,vue=maint(),enc=false;
   const maj=async()=>{if(enc)return;enc=true;let p=null;try{p=await lireJ('api/prevision',20000)}catch(e){}

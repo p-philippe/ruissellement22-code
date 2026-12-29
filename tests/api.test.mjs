@@ -13,11 +13,11 @@ const serie = f => time.map((t, i) => f(t * 1e3, i)), NOW = utc('2026-12-26T18:2
 const meteo = mm => ({time, rain: serie(() => mm), showers: serie(() => 0), precipitation: serie(() => mm), temperature_2m: serie(() => 8)});
 
 test('prévision : commence aujourd’hui à 0 h (Paris), pas quatorze jours plus tôt', () => {
-  const p = prevision({recu: NOW, calcul: 1, hourly: {...meteo(0), rain: serie((t, i) => i)}}, NOW);
+  const p = prevision({recu: NOW, calcul: 1, hourly: {...meteo(0), precipitation: serie((t, i) => i)}}, NOW);
   assert.equal(p.t0, utc('2026-12-25T22:00') / 1e3);
   assert.equal(p.h[0], 14 * 24);
   assert.equal(p.h.length, 96);
-  assert.throws(() => prevision({recu: NOW, hourly: {...meteo(0), rain: serie((t, i) => i < 14 * 24 + 20 ? 0 : null)}}, NOW), /incomplète/);
+  assert.throws(() => prevision({recu: NOW, hourly: {...meteo(0), precipitation: serie((t, i) => i < 14 * 24 + 20 ? 0 : null)}}, NOW), /incomplète/);
 });
 
 const base = {s: 150, fin: utc('2026-12-24T00:00')};

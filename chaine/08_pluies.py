@@ -38,15 +38,15 @@ for g in grp:
     e['nom']=e['nom'].split(' · ')[0]+' · '+' · '.join(f"{x['mm']:.1f} mm en {x['d']} h".replace('.',',') for x in sorted(g,key=lambda x:x['d']))
     ev.append(e)
 for e in ev: e.pop('_t'); print(e['nom'],len(e['h']),sum(e['h']),max(e['h']))
-# prévision Météo-France (instantané ; la page la remet à jour à l'ouverture)
+# prévision Open-Meteo, choix automatique : AROME, ARPEGE, puis modèles plus larges (instantané ; la page la remet à jour à l'ouverture)
 # t0 : début de la première heure (secondes), h : pluie de chaque heure, recu : date de réception (ms)
 import os,time
-u=f"https://api.open-meteo.com/v1/forecast?latitude={PREVISION_LAT}&longitude={PREVISION_LON}&hourly=rain,showers&forecast_days=4&timeformat=unixtime&timezone=Europe%2FParis&models=meteofrance_seamless"
+u=f"https://api.open-meteo.com/v1/forecast?latitude={PREVISION_LAT}&longitude={PREVISION_LON}&hourly=precipitation&forecast_days=4&timeformat=unixtime&timezone=Europe%2FParis"
 try:
     h=json.load(urllib.request.urlopen(u,timeout=60))['hourly']; vals=[]
-    for a,b in zip(h['rain'],h['showers']):
+    for a in h['precipitation']:
         if a is None: break        # valeur manquante : ne veut pas dire « pas de pluie »
-        vals.append(round(a+(b or 0),2))
+        vals.append(a)
     if len(vals)<48: raise ValueError('prévision incomplète')
     prev=dict(t0=h['time'][0]-3600,h=vals,recu=int(time.time()*1000),calcul=None)   # chaque valeur est la pluie de l'heure écoulée
     print('prevision',len(vals),'heures,',round(sum(vals),1),'mm')
