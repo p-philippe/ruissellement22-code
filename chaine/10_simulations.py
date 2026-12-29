@@ -4,7 +4,7 @@ Chaque cas est une pluie d'une heure (en mm), un état des égouts, un état du 
 travaux. L'eau suit les équations de Saint-Venant (eau.c). On garde la hauteur la plus forte
 atteinte dans chaque cellule pendant l'heure de pluie et le quart d'heure qui suit. La page passe
 d'un cas à l'autre par interpolation (étape 12).
-Le calcul est long (de 5 à 15 min par cas pour une ville de 20 km² sur 4 cœurs) ; interrompu, il
+Le calcul est long (de 2 à 5 min par cas pour une ville de 20 km² sur 4 cœurs) ; interrompu, il
 reprend où il en était. Résultats : DONNEES/eau/<pluie>_<égouts>_<sol>_<travaux>.npz
 """
 import hashlib, os, time

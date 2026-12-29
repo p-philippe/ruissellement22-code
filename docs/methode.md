@@ -43,7 +43,7 @@ végétation (49 %), sol nu (6 %). Les valeurs sont ensuite moyennées au pas de
   pente, d'un mur ou d'un débordement.
 - **Résolution** (`chaine/eau.c`) : volumes finis sur la grille de 2 m, flux HLL, traitement de la
   pente de Chen et Noelle (2017), frottement de Manning (0,016 sur sol imperméable, 0,05 sur
-  végétation et sol nu), pas de temps adapté à la vitesse de l'eau, vitesse limitée à 4 m/s.
+  végétation et sol nu), pas de temps adapté à la vitesse de l'eau, zone par zone (32 × 64 cellules), vitesse limitée à 4 m/s.
 - **Pluie de l'heure** : 1/6, 1/2, 1/6 et 1/6 de la hauteur dans les quatre quarts d'heure. L'eau
   des toits rejoint le carré libre le plus proche, au pied du mur.
 - La carte garde la hauteur la plus forte atteinte dans chaque carré pendant l'heure de pluie et le

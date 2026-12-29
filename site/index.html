@@ -346,10 +346,6 @@ td.gn{color:var(--green);font-weight:700}
     <div><h3>5. Limites</h3><p>Trottoirs, bordures et grilles d’égout non représentés un par un ; capacité réelle des égouts inconnue ; débordement des rivières hors sujet (talwegs de plus de 1 km² écartés) ; l’eau restée des heures d’avant n’est pas ajoutée ; cours fermées supposées se vider vers la rue. <span id="mExcl">44 creux de plus de 2,5 m sont ignorés (par exemple remblais de la voie ferrée et de la N12, carrière).</span></p></div>
   </div>
   <p class="note">Sources : orthophotographies, relief <span class="reliefN">LiDAR HD</span>, bâtiments, routes, cours d’eau, écoles, parkings et places BD TOPO (IGN) ; pluies horaires Météo-France, prévision Météo-France via Open-Meteo (CC BY 4.0). <span id="mSol">L’état des sols « aujourd’hui » est celui calculé sur le bassin voisin de l’Urne au 18 décembre 2026.</span> <a href="documentation.html">Documentation complète</a>. <a href="https://github.com/p-philippe/ruissellement22-code">Code source</a>, logiciel libre sous EUPL 1.2 : <a href="licence.html">Lire la licence</a>. <a href="procedure.html">La même carte pour votre ville</a>.</p>
-<<<<<<< site/index.html
-=======
-  <p class="note" id="mentions"><b>Mentions légales.</b> Ce site est édité à titre non professionnel par un particulier, qui a choisi de rester anonyme comme la loi le permet. Hébergeur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Ce site mesure sa fréquentation avec Vercel Web Analytics, de façon anonyme et sans cookie publicitaire. Pour toute remarque : bouton « Avis ».</p>
->>>>>>> /tmp/w/t
 </dialog>
 <script>
 {
@@ -429,7 +425,7 @@ const volume=(P,s,cap)=>{const V=lames([P],s,cap).V;let v=0;for(let g=0;g<6;g++)
 const LV=Float32Array.from({length:256},(_,q)=>(q/128)**2),CQ=new Map();let panne=false;
 async function lireGz(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
 function carte(k){let c=CQ.get(k);if(c&&(c.d||c.t>Date.now()))return c.d;c={d:null,t:Infinity};CQ.set(k,c);panne=false;
-  lireGz(`eau/${k}.bin`).then(b=>{const n=C.n,L=[];for(let o=0;o<b.length;o+=n){const q=new Uint8Array(n),av=L[L.length-1];let v=0;for(let i=0;i<n;i++){v=(v+b[o+i])&255;q[i]=av?v+av[i]:v}L.push(q)}c.d=L;sched()})
+  lireGz(`eau/${k}.bin`).then(b=>{const n=C.n,L=[];if(!b.length||b.length%n)throw new Error('version');for(let o=0;o<b.length;o+=n){const q=new Uint8Array(n),av=L[L.length-1];let v=0;for(let i=0;i<n;i++){v=(v+b[o+i])&255;q[i]=av?v+av[i]:v}L.push(q)}c.d=L;sched()})
     .catch(()=>{c.t=Date.now()+4000;panne=true;sched()});return null}
 // L'heure la plus forte de la pluie, et les sols simulés qui l'encadrent : le mélange rend autant d'eau que le vrai sol à cette heure-là
 function heureForte(h,s,cap){let i=0,av=0;for(let k=1;k<h.length;k++)if(h[k]>h[i])i=k;for(let k=0;k<i;k++)av+=h[k];
@@ -782,6 +778,7 @@ let QF,MX0,MX1,MXC;
 (async()=>{
   const [d,b]=await Promise.all([fetch('donnees.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),lireGz('eau/plan.bin')]);M=d;
   const N=M.W*M.H,NB=Math.ceil(N/8),n=M.eau.n;let off=0;const take=(T,len)=>{const x=b.slice(off,off+len*T.BYTES_PER_ELEMENT);off+=x.length;return new T(x.buffer)};
+  if(b.length!==2*NB+6*M.eau.axes+8*M.eau.paires)throw new Error('version');   // site mis à jour pendant le chargement
   const bits=take(Uint8Array,NB),eau=take(Uint8Array,NB),axe=take(Uint32Array,M.eau.axes),num=take(Uint16Array,M.eau.axes),pairs=take(Uint32Array,2*M.eau.paires);
   M.isb=new Uint8Array(N);const i=new Uint32Array(n),rang=new Int32Array(N).fill(-1);let j=0;
   for(let o=0;o<N;o++){const k=7-(o&7);M.isb[o]=(bits[o>>3]>>k)&1;if((eau[o>>3]>>k)&1){rang[o]=j;i[j++]=o}}

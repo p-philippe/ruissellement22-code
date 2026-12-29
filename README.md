@@ -140,7 +140,7 @@ Saint-Brieuc se refait avec `python chaine/lancer.py perimetres/saint-brieuc.jso
 | `14_profils.py` | tracé de chaque rue, de l'amont vers l'aval, et altitude tous les 2 m (`site/profils.json`) | IGN, BD TOPO ; geo.api.gouv.fr |
 | `15_page.py` | page, vue 3D et icônes recopiées dans le dossier du site, nom du lieu | — |
 
-L'étape 10 demande un compilateur C (`gcc`) et environ 10 minutes par cas pour une ville de 20 km² sur 4 cœurs.
+L'étape 10 demande un compilateur C (`gcc`) et environ 4 minutes par cas pour une ville de 20 km² sur 4 cœurs.
 Pour reprendre après une erreur : `python chaine/lancer.py perimetres/morlaix.json --depuis 10`.
 
 Les fichiers intermédiaires vont dans `donnees/` et les sites produits dans `sites/`, qui ne
