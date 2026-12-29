@@ -15,7 +15,7 @@ def verifier(nom, valeur, limite):
 
 
 def lancer(z, h, k, src, n, pas, T, vmax=99.):
-    e = [np.zeros(z.shape, np.float32) for _ in range(7)]; e[0][:] = h
+    e = [np.zeros(z.shape, np.float32) for _ in range(4)]; e[0][:] = h
     return eau.simuler(z, k, np.full(z.shape, n ** 2), [src] * 4, pas, T, e, vmax=vmax)[0][:3]
 
 
