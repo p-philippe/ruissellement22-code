@@ -10,8 +10,6 @@ import heapq
 import numba as nb
 import numpy as np
 
-DIRS = {64: (-1, 0), 128: (-1, 1), 1: (0, 1), 2: (1, 1), 4: (1, 0), 8: (1, -1), 16: (0, -1), 32: (-1, -1)}
-
 
 @nb.njit
 def _remplir(z):
@@ -113,13 +111,11 @@ def _cumul(d, a):
 
 
 def ecoulement(zb):
-    """Relief rempli, cellule aval de chaque cellule (-1 : bord de la zone) et codes D8 (0 : bord)."""
+    """Relief rempli et cellule aval de chaque cellule (-1 : bord de la zone)."""
     f, par = _remplir(np.ascontiguousarray(zb, np.float64)); d = _droit(f, _aval(f, par)); H, W = zb.shape
-    pas = d - np.arange(H * W); fd = np.zeros(H * W, np.int16)
-    for k, (dy, dx) in DIRS.items(): fd[(d >= 0) & (pas == dy * W + dx)] = k
     bord = np.ones((H, W), bool); bord[1:-1, 1:-1] = False
     assert (d >= 0).ravel()[~bord.ravel()].all(), 'cellule sans sortie'
-    return f, d, fd.reshape(H, W)
+    return f, d
 
 
 def cumul(d, w):

@@ -26,38 +26,56 @@ végétation (49 %), sol nu (6 %). Les valeurs sont ensuite moyennées au pas de
   conservation des sols, avec 61 pour la végétation et 86 pour le sol nu, ajustés selon
   l'état des sols du moment (section 10), de sec à gorgé d'eau.
 - **Égouts** : en zone bâtie seulement, une capacité en mm/h, choisie dans la page parmi
-  trois hypothèses (saturés : 0 ; moyens : 10 ; en bon état : 20), est retirée heure par heure du ruissellement des surfaces imperméables.
+  trois hypothèses (saturés : 0 ; moyens : 10 ; en bon état : 20), est retirée du ruissellement quart d'heure par quart d'heure.
 
-## 3. Où l'eau coule
+## 3. Où l'eau coule et s'arrête
 
 - **Zone calculée** : la commune et 1 km autour, pour compter l'eau qui arrive des communes
   voisines. La carte et tous les chiffres s'arrêtent aux limites de la commune (BD TOPO),
-  plans d'eau et estuaire exclus. Un creux à cheval sur la limite est rempli en entier, mais
-  seule sa partie dans la commune est montrée et comptée.
-
+  plans d'eau et estuaire exclus.
 - Relief LiDAR HD de l'IGN (relevé par avion au pas de 50 cm), moyenné au pas de 2 m ; là où il
   n'est pas encore publié, RGE ALTI. À Saint-Brieuc, le LiDAR HD couvre toute la
-  zone. Les bâtiments sont relevés de 1 m pour faire obstacle ; les cours d'eau de la BD TOPO
+  zone. Les bâtiments sont des murs ; les cours d'eau de la BD TOPO
   sont creusés.
-- Chaque carré envoie son eau vers le voisin le plus bas (méthode « D8 »). À plat, dans un
-  creux rempli, l'eau va vers la sortie du creux par le chemin le plus direct, en
-  contournant les bâtiments ; le calcul vérifie que rien ne se perd en route. Les surfaces amont sont cumulées séparément pour cinq groupes (imperméable
-  en ville, imperméable hors ville, végétation et sol nu en ville, végétation hors ville,
-  sol nu hors ville), ce
-  qui permet à la page de recalculer le débit pour n'importe quelle pluie sans refaire le
-  chemin de l'eau.
-- Le débit de pointe vient du quart d'heure le plus intense.
-- Hauteur d'eau : h = (Q · k / w)^0,6, où Q est le débit, k dépend de la pente et de la
-  rugosité, et w la largeur sur laquelle l'eau s'étale. En ville,
-  w = 8 · Q^0,4, borné entre 2 et 15 m.
-- Les talwegs drainant plus de 1 km² sont écartés : ce sont des cours d'eau, hors sujet.
+- **Lois appliquées** : équations de Saint-Venant à deux dimensions (conservation de la masse et de
+  la quantité de mouvement). L'eau descend la pente, garde son élan, ralentit par frottement,
+  contourne les murs, remplit les creux et déborde. Tout changement de direction vient donc de la
+  pente, d'un mur ou d'un débordement.
+- **Résolution** (`chaine/eau.c`) : volumes finis sur la grille de 2 m, flux HLL, traitement de la
+  pente de Chen et Noelle (2017), frottement de Manning (0,016 sur sol imperméable, 0,05 sur
+  végétation et sol nu), pas de temps adapté à la vitesse de l'eau, vitesse limitée à 4 m/s.
+- **Pluie de l'heure** : 1/6, 1/2, 1/6 et 1/6 de la hauteur dans les quatre quarts d'heure. L'eau
+  des toits rejoint le carré libre le plus proche, au pied du mur.
+- La carte garde la hauteur la plus forte atteinte dans chaque carré pendant l'heure de pluie et le
+  quart d'heure qui suit (l'eau monte encore dans certains creux).
+- L'eau disparaît du calcul dans les talwegs drainant plus de 1 km² (cours d'eau, hors sujet), au
+  pied des remblais qui forment des creux de plus de 2,5 m (voie ferrée, N12, carrière : l'eau est
+  supposée passer par un ouvrage) et au bord de la zone calculée.
+- Les cours sans sortie au pas de 2 m sont traitées comme les toits : leur eau rejoint la rue.
 
-## 4. Où l'eau s'arrête
+## 4. Des cartes préparées à l'avance
 
-Les 4 300 creux du relief sont remplis dans l'ordre amont-aval : chacun reçoit son
-ruissellement et le trop-plein des creux en amont, puis déborde vers l'aval une fois
-plein. Les 44 creux de plus de 2,5 m (par exemple remblais de la voie ferrée et de la N12, carrière)
-sont ignorés.
+Une carte demande plusieurs minutes de calcul. `chaine/10_simulations.py` en prépare 30 :
+10, 20, 30 et 45 mm en une heure, égouts à 0, 10 et 20 mm/h, sol sec ou détrempé, puis 20 et 45 mm
+avec 100 % de travaux sur sol sec, pour chaque état des égouts. À Saint-Brieuc, 26 mm en une heure
+reviennent en moyenne tous les 100 ans ; au-delà de 45 mm, la carte reste celle de 45 mm. La page ne
+propose que les états des égouts dont toutes les cartes sont calculées.
+
+- **Entre deux pluies**, la page interpole la hauteur d'eau selon le volume qui ruisselle.
+- **Entre deux sols**, elle les mélange pour que jardins et champs rendent autant d'eau que le sol
+  du moment pendant l'heure montrée.
+- **Pluie de plusieurs heures** : la carte est celle de l'heure la plus forte, sur un sol mouillé
+  par la pluie tombée avant, détrempé au plus : après une très longue pluie d'hiver, l'eau venue des
+  jardins et des champs est donc sous-estimée. Les volumes portent sur toute la pluie.
+- **Contrôle de l'interpolation** : une carte simulée à part (40 mm, sol « plutôt sec », égouts à 10 mm/h)
+  a été comparée à la carte interpolée. Dans les rues, l'écart est de 0,25 cm en moyenne, et de moins
+  de 1 cm sur 95 % des points.
+
+**Contrôles du calcul** : eau au repos sur un relief accidenté (elle reste immobile), rupture de
+barrage sur fond mouillé et sec (0,4 à 0,8 cm d'écart moyen avec la solution exacte), écoulement
+régulier sur des pentes de 0,5 à 10 % (à 1 cm près), volume d'eau conservé. Sur une rue en biais par
+rapport à la grille, la hauteur est un peu surestimée (6 à 8 cm au lieu de 5,5). Au centre-ville,
+pour 40 mm, le même calcul au pas de 1 m s'écarte de moins de 5 cm sur 97 % des points des rues.
 
 ## 5. Désimperméabiliser
 
@@ -71,15 +89,17 @@ sont ignorés.
   retient les mètres carrés imperméables d'après les photos, hors bâtiments et hors d'une
   bande de 2 m autour d'eux (débords de toit, murs) : 15 ha, dont 14 ha déjà comptés dans
   les 397 ha (le reste est hors des zones bâties ou sur des rues).
-- La part transformée passe du groupe « imperméable en ville » au groupe « végétation
-  et sol nu en ville », dans les débits cumulés comme dans les creux. Elle absorbe ensuite comme un
-  jardin.
+- La part transformée est comptée comme de la végétation : elle absorbe et freine l'eau comme un
+  jardin. Deux pluies (20 et 45 mm) sont simulées avec 100 % de travaux ; la baisse est
+  proportionnelle au taux choisi.
 
 ## 6. Ce que la page affiche
 
 - Hauteur d'eau en 5 classes, de 2 cm à plus de 50 cm.
-- Bâtiments avec 20 cm d'eau ou plus contre un mur.
-- Mètres de rue sous plus de 10 cm et 20 cm d'eau, dans la zone choisie.
+- Bâtiments avec 20 cm d'eau ou plus contre un mur, sur au moins 5 carrés de 2 m.
+- Mètres de rue sous plus de 10 cm et 20 cm d'eau, dans la zone choisie : longueur mesurée sur
+  l'axe des rues et routes de la BD TOPO (chemins, sentiers et ponts exclus), avec la hauteur la
+  plus forte dans un carré de 6 m.
 - Volumes ruisselé, envoyé aux égouts et resté en surface, sur toute la commune.
 - Fond de carte : vue d'ensemble au pas de 2 m, puis tuiles de 1 km au pas de 1 m chargées
   en zoomant (`site/fond/`).
@@ -112,7 +132,10 @@ sont ignorés.
 - Pas de comparaison avec des inondations observées.
 - Trottoirs, bordures et grilles d'égout ne sont pas représentés un par un ; la capacité
   réelle des égouts est inconnue.
-- Toute la surface amont est supposée donner en même temps (pas de temps de parcours).
+- Pluie de plusieurs heures : la carte montre l'heure la plus forte. L'eau déjà présente dans
+  les rues et les creux au début de cette heure n'est pas ajoutée.
+- Les cours fermées au pas de 2 m sont supposées se vider vers la rue.
+- Entre deux cas simulés, la hauteur d'eau est interpolée.
 - L'état des sols est une valeur moyenne calculée, pas une mesure dans le sol, et il est le
   même dans toute la commune.
 

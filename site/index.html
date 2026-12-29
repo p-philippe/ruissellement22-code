@@ -55,6 +55,7 @@ aside section:last-of-type{border-bottom:0}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg label,.seg button{flex:1;display:flex;align-items:center;justify-content:center;height:34px;border-radius:7px;color:var(--sub);font-weight:580;font-size:13px;cursor:pointer;text-align:center;line-height:1.1;padding:0 4px;white-space:normal}
 .seg input:checked+label,.seg button.on{background:#fff;box-shadow:0 1px 5px #172f5126;color:var(--blue);font-weight:710}
+.seg input:disabled+label{opacity:.45;cursor:not-allowed}
 .seg input:focus-visible+label{outline:3px solid #6da0ff}
 .rainbox .line,.ctl .line{margin-top:16px}
 output{color:var(--blue);font-size:20px;font-weight:740;white-space:nowrap;letter-spacing:-.6px}output small{font-weight:600;font-size:13px;letter-spacing:0}
@@ -105,6 +106,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff
 .attr{position:absolute;bottom:0;right:0;color:#41546b;font-size:10px;padding:4px 8px;background:#ffffffdb;border-radius:5px 0 0 0}
 #tip{position:absolute;padding:9px 12px;font-size:12.5px;font-weight:600;display:none;max-width:260px;pointer-events:none;z-index:4}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#edf2f7;font-weight:600;color:var(--sub);z-index:6}
+#att{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:13px;font-weight:600;color:var(--ink);box-shadow:0 6px 24px #112c4926;z-index:5;width:max-content;max-width:calc(100% - 40px);text-align:center;pointer-events:none}#att[hidden]{display:none}
 /* bandeau du bas */
 .balance{border-top:1px solid var(--line);background:#fff;padding:18px 28px 20px}
 .balance h2{font-size:19px}
@@ -170,6 +172,7 @@ td.gn{color:var(--green);font-weight:700}
 @media(max-width:480px){header{padding:0 12px;gap:6px}.brand{font-size:18px}.topactions{gap:10px}.topactions .dark{padding:0 9px}#bAvis .tx{display:none}}
 @media(max-width:380px){.brand{font-size:16px;gap:7px}.topactions{gap:7px}.topactions .dark{padding:0 7px}}
 </style>
+<script defer src="frequentation.js"></script>
 </head>
 <body>
 <header>
@@ -203,8 +206,8 @@ td.gn{color:var(--green);font-weight:700}
         <input type="radio" name="duree" id="d24" value="24"><label for="d24">en 24 h</label>
       </div>
       <div class="line"><label for="pluie">Pluie tombée</label><output for="pluie"><span id="pv">22</span><small> mm</small></output></div>
-      <input type="range" id="pluie" min="1" max="60" step="1" value="22">
-      <div class="ends"><span>1 mm</span><span id="pmax">60 mm</span></div>
+      <input type="range" id="pluie" min="1" max="45" step="1" value="22">
+      <div class="ends"><span>1 mm</span><span id="pmax">45 mm</span></div>
       <span class="chip"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span id="pr"></span></span>
       <p class="hint" id="pt"></p>
     </div>
@@ -222,6 +225,7 @@ td.gn{color:var(--green);font-weight:700}
     <div id="hyeto" aria-hidden="true"></div>
     <div class="hjours" id="hjours" hidden></div>
     <div class="hax"><span id="h0"></span><span id="hmid"></span><span id="h1"></span></div>
+    <p class="hint" id="hF" hidden></p>
   </section>
 
   <section class="ctl">
@@ -236,7 +240,7 @@ td.gn{color:var(--green);font-weight:700}
       <input type="radio" name="ega" id="e10" value="10" checked><label for="e10">Moyens</label>
       <input type="radio" name="ega" id="e20" value="20"><label for="e20">En bon état</label>
     </div>
-    <p class="hint"><span id="egaT"></span> Leur capacité réelle n’est pas connue : c’est une hypothèse.</p>
+    <p class="hint"><span id="egaT"></span> Leur capacité réelle n’est pas connue : c’est une hypothèse.<span id="egaN" hidden> Les cartes des autres états sont en cours de calcul.</span></p>
   </section>
 
   <section>
@@ -267,6 +271,7 @@ td.gn{color:var(--green);font-weight:700}
     <div id="secHint" hidden><p><b id="secT">Presque pas de pluie prévue</b>La carte reste donc sans eau.</p><button type="button" id="secB">Voir une averse type</button></div>
     <div id="tip"></div>
     <div class="attr">© IGN · Météo-France</div>
+    <div id="att" role="status" hidden></div>
     <div id="load">Chargement des données…</div>
   </div>
   <section id="prof" hidden aria-labelledby="pT">
@@ -309,7 +314,7 @@ td.gn{color:var(--green);font-weight:700}
   <div class="head"><h2 id="tRues">Rues les plus touchées</h2><button type="button" class="x" aria-label="Fermer"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></i></button></div>
   <p class="sub" id="rtxt"></p>
   <table id="rtab"><thead><tr><th>Rue</th><th class="n">Hauteur la plus forte</th><th class="n">Longueur à plus de 10 cm</th></tr></thead><tbody></tbody></table>
-  <p class="note">Hauteur de l’eau qui coule sur la chaussée, au plus fort de la pluie. « Copier les résultats », en haut, copie la liste entière pour un tableur.</p>
+  <p class="note">Hauteur d’eau sur la chaussée, au plus fort de la pluie. « Copier les résultats », en haut, copie la liste entière pour un tableur.</p>
 </dialog>
 
 <dialog id="dAvis" aria-labelledby="tAvis">
@@ -336,11 +341,15 @@ td.gn{color:var(--green);font-weight:700}
   <div class="cols">
     <div><h3>1. La pluie, heure par heure</h3><p>Averse type : construite avec les pluies de retour de <span class="posteN">Saint-Brieuc–Trémuson</span> (<span id="mAns">1993-2026</span>) pour 1, 3, 6 et 24 h, l’heure la plus forte au milieu. Orage mesuré : pluies horaires réelles du poste Météo-France. Prévision : modèle Météo-France, rechargée à l’ouverture de la page, puis toutes les heures ; sa date est affichée.</p></div>
     <div><h3>2. Ce qui ruisselle</h3><p>Les photos aériennes infrarouges de l’IGN classent chaque mètre carré : <span id="mPart">imperméable (45 %), végétation (49 %), sol nu (6 %)</span>. Toits et voirie rendent la pluie au-delà de 1,5 mm. Jardins et champs en rendent une part qui dépend de l’état du sol (méthode des « numéros de courbe »). En zone bâtie, les égouts retirent chaque heure ce qu’ils peuvent évacuer.</p></div>
-    <div><h3>3. Où l’eau coule et s’arrête</h3><p>Sur le relief <span class="reliefN">LiDAR HD</span> de l’IGN, au pas de 2 m, bâtiments en obstacle, l’eau suit la plus forte pente ; dans un creux rempli, elle va au plus direct vers la sortie. Le débit de pointe vient du quart d’heure le plus intense ; la hauteur, de la pente et de la rugosité, l’eau s’étalant sur 2 à 15 m dans une rue. <span id="mCreux">4 300</span> creux se remplissent puis débordent vers l’aval.</p></div>
+    <div><h3>3. Où l’eau coule et s’arrête</h3><p>Le calcul applique les lois du mouvement de l’eau (équations de Saint-Venant) sur le relief <span class="reliefN">LiDAR HD</span> de l’IGN, au pas de 2 m, bâtiments en obstacle. L’eau descend la pente, garde son élan, ralentit par frottement, contourne les murs, remplit les creux puis déborde. La moitié de la pluie de l’heure tombe en un quart d’heure. Ces calculs sont longs : ils sont faits d’avance pour une série de pluies, d’égouts et de sols, et la page passe de l’un à l’autre selon vos réglages. Pour une pluie de plusieurs heures, la carte montre l’heure la plus forte, sur un sol déjà mouillé par la pluie d’avant.</p></div>
     <div><h3>4. Désimperméabiliser</h3><p>Un seul taux s’applique à toutes les surfaces imperméables des zones bâties, hors rues et toits : cours, parkings, places, allées, terrasses (<span id="mDs">397 ha</span>). La part transformée absorbe ensuite comme un jardin. Les contours colorés de la carte situent <span id="mSites">42</span> cours d’école, parkings et places de la BD TOPO de l’IGN ; ils suivent le même taux que le reste.</p></div>
-    <div><h3>5. Limites</h3><p>Trottoirs, bordures et grilles d’égout non représentés un par un ; capacité réelle des égouts inconnue ; débordement des rivières hors sujet (talwegs de plus de 1 km² écartés) ; toute la surface amont supposée donner en même temps. <span id="mExcl">44 creux de plus de 2,5 m sont ignorés (par exemple remblais de la voie ferrée et de la N12, carrière).</span></p></div>
+    <div><h3>5. Limites</h3><p>Trottoirs, bordures et grilles d’égout non représentés un par un ; capacité réelle des égouts inconnue ; débordement des rivières hors sujet (talwegs de plus de 1 km² écartés) ; l’eau restée des heures d’avant n’est pas ajoutée ; cours fermées supposées se vider vers la rue. <span id="mExcl">44 creux de plus de 2,5 m sont ignorés (par exemple remblais de la voie ferrée et de la N12, carrière).</span></p></div>
   </div>
   <p class="note">Sources : orthophotographies, relief <span class="reliefN">LiDAR HD</span>, bâtiments, routes, cours d’eau, écoles, parkings et places BD TOPO (IGN) ; pluies horaires Météo-France, prévision Météo-France via Open-Meteo (CC BY 4.0). <span id="mSol">L’état des sols « aujourd’hui » est celui calculé sur le bassin voisin de l’Urne au 18 décembre 2026.</span> <a href="documentation.html">Documentation complète</a>. <a href="https://github.com/p-philippe/ruissellement22-code">Code source</a>, logiciel libre sous EUPL 1.2 : <a href="licence.html">Lire la licence</a>. <a href="procedure.html">La même carte pour votre ville</a>.</p>
+<<<<<<< site/index.html
+=======
+  <p class="note" id="mentions"><b>Mentions légales.</b> Ce site est édité à titre non professionnel par un particulier, qui a choisi de rester anonyme comme la loi le permet. Hébergeur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Ce site mesure sa fréquentation avec Vercel Web Analytics, de façon anonyme et sans cookie publicitaire. Pour toute remarque : bouton « Avis ».</p>
+>>>>>>> /tmp/w/t
 </dialog>
 <script>
 {
@@ -357,8 +366,8 @@ const km=v=>v>=10?nf(v)+' km':v>=1?fr(v)+' km':nf(v*1000)+' m';
 const mr=v=>v>=10?nf(v)+' km':nf(Math.round(v*100)*10)+' m';
 const m3=v=>(v=Math.max(v,0))>=1e6?fr(v/1e6)+' million de m³':nf(Math.round(v/10)*10)+' m³';
 const dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return T===Uint8Array?u:new T(u.buffer)};
-let M,C,B,F,R,ready=false,sec=0,G,KD,painted=new Int32Array(0),IMG,phase=0,mv=0,layerW=true,taux=0,GB,CL,W0,W1,WC=[],PY=[],FOND=new Image(),cur,SRF=null,IMPC=null,IMPD=null,impKey='';
-const MAXP={'1':60,'3':80,'24':150};
+let M,C,B,AX,ready=false,sec=0,G,IMG,phase=0,mv=0,layerW=true,taux=0,GB,CL,WC=[],PY=[],FOND=new Image(),cur,SRF=null,IMPC=null,IMPD=null,impKey='';
+const MAXP={'1':45,'3':70,'24':150};
 // état des égouts : ce qu’ils évacuent en zone bâtie, en mm/h
 const EGA={0:['saturés','Ils n’évacuent plus rien.'],10:['moyens (10 mm/h)','Ils évacuent 10 mm de pluie par heure.'],20:['en bon état (20 mm/h)','Ils évacuent 20 mm de pluie par heure.']};
 const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
@@ -374,8 +383,8 @@ function remplirLieu(){const L=M.lieu,po=M.pluies.poste,pc=v=>Math.round(v*100),
   if(po){document.querySelectorAll('.posteN').forEach(e=>e.textContent=po.nom);set('mAns',`${po.annees[0]}-${po.annees[1]}`)}
   set('mPart',`imperméable (${pc(L.part.imp)} %), végétation (${pc(L.part.veg)} %), sol nu (${pc(L.part.nu)} %)`);
   document.querySelectorAll('.reliefN').forEach(e=>e.textContent=L.relief||'RGE ALTI');
-  set('mCreux',nf(L.creux>=1000?Math.round(L.creux/100)*100:L.creux));set('mSites',nf(L.sites));set('mDs',ha(L.ds_m2));
-  set('mExcl',L.exclus?`${nf(L.exclus)} creux de plus de 2,5 m sont ignorés (${L.creux_ignores||'remblais routiers ou ferroviaires, carrières'}).`:'');
+  set('mSites',nf(L.sites));set('mDs',ha(L.ds_m2));
+  set('mExcl',L.exclus?`L’eau est supposée traverser ${nf(L.exclus)} grands creux de plus de 2,5 m (${L.creux_ignores||'remblais routiers ou ferroviaires, carrières'}).`:'');
   montrerSol();
   $('bAvis').hidden=!L.avis;if(L.avis&&location.hash==='#avis')ouvrirAvis();
   $('zone').innerHTML=[`<option value="0">${TOUT()} · ${fr(L.km2,L.km2<10?1:0)} km²</option>`,...L.secteurs.map((q,i)=>`<option value="${i+1}">${esc(q.nom)} · ${fr(q.r[2]*q.r[3]*4/1e6,1)} km²</option>`)].join('')}
@@ -407,48 +416,53 @@ function series(){const s=radio('src');
   if(s==='reel')return M.pluies.evts[+$('evt').value].h;
   if(s==='prev')return fenetre(+radio('hz')).h;
   return design(radio('duree'),+$('pluie').value)}
-// --- volumes et débits de pointe, heure par heure ---
-function lames(h,s,cap){const cv=cnAdj(61,s),cb=cnAdj(86,s);let P=0,ri0=0,rv0=0,rb0=0;
-  const V=[0,0,0,0,0,0],I=[0,0,0,0,0];
-  for(const x of h){P+=x;const ri=Math.max(P-1.5,0),rv=scs(P,cv),rb=scs(P,cb);
-    const di=ri-ri0,dv=rv-rv0,db=rb-rb0,dm=0.5*(dv+db);ri0=ri;rv0=rv;rb0=rb;
-    V[0]+=Math.max(di-cap,0);V[1]+=Math.max(dv-cap,0);V[2]+=Math.max(db-cap,0);V[3]+=di;V[4]+=dv;V[5]+=db;
-    I[0]=Math.max(I[0],2*di-cap);I[1]=Math.max(I[1],2*di);I[2]=Math.max(I[2],2*dm-cap);I[3]=Math.max(I[3],2*dv);I[4]=Math.max(I[4],2*db)}
-  return {P,V,I:I.map(v=>Math.max(v,0)/3.6e6),prod:[Math.max(P-1.5,0),scs(P,cv),scs(P,cb)]}}
-// --- creux : remplissage de l'amont vers l'aval ---
-function pond(V,A){const nd=M.nd,vin=new Float64Array(nd),st=new Float64Array(nd),done=new Uint8Array(nd);
-  for(let k=0;k<nd;k++){const a=k*6;let v=0;for(let g=0;g<6;g++)v+=A[a+g]*V[g];vin[k]=v/1000}
-  for(const k of M.topo){const v=vin[k];st[k]=Math.min(v,M.Vmax[k]);const ex=v-st[k];done[k]=1;const o=M.out[k];
-    if(o>0){const j=o-1;if(done[j])st[j]=Math.min(st[j]+ex,M.Vmax[j]);else vin[j]+=ex}}
-  const L=new Float32Array(nd),K=M.K;let tot=0;
-  for(let k=0;k<nd;k++){if(st[k]<=0)continue;tot+=st[k];const Vt=M.V,b=k*(K+1);let j=0;while(j<K&&Vt[b+j+1]<st[k])j++;
-    const v0=Vt[b+j],v1=Vt[b+Math.min(j+1,K)],f=v1>v0?Math.min((st[k]-v0)/(v1-v0),1):1;L[k]=M.top[k]*(j+f)/K}
-  return {L,tot}}
-// --- eau qui coule : hauteur dans chaque cellule ---
-function flow(I,A,out,wo){const n=F.n;for(let i=0;i<n;i++){const a=i*5;
-  const Q=A[a]*I[0]+A[a+1]*I[1]+A[a+2]*I[2]+A[a+3]*I[3]+A[a+4]*I[4];
-  if(Q<=1e-5){out[i]=0;if(wo)wo[i]=0;continue}const w=F.urb[i]?Math.min(Math.max(8*Q**0.4,2),15):Math.min(Math.max(4*Q**0.4,1),15);
-  if(wo)wo[i]=w;out[i]=(Q*F.kc[i]/w)**0.6}}
-function roadKm(h,thr){let n=0;for(let i=0;i<F.n;i++)if(h[i]>=thr&&F.road[i]&&(!sec||F.sec[i]===sec))n++;return n*2/1000}
+// --- ce qui ruisselle : mêmes formules que chaine/cas.py ---
+const QUARTS=[1/6,1/2,1/6,1/6];   // la moitié de la pluie d'une heure tombe dans le deuxième quart d'heure
+// ruissellement cumulé (mm) de l'imperméable, de la végétation et du sol nu ; sol de 0 à 1
+function cumuls(s){const cv=cnAdj(61,s),cb=cnAdj(86,s);return [p=>Math.max(p-1.5,0),p=>scs(p,cv),p=>scs(p,cb)]}
+// lames d'eau de toute la pluie (mm), quart d'heure par quart d'heure : V en surface après les égouts (zones bâties puis le reste), prod avant
+function lames(h,s,cap){const f=cumuls(s),V=[0,0,0,0,0,0];let P=0,a=[0,0,0];
+  for(const x of h)for(const q of QUARTS){P+=x*q;const b=f.map(g=>g(P));for(let g=0;g<3;g++){const d=b[g]-a[g];V[g]+=Math.max(4*d-cap,0)/4;V[g+3]+=d}a=b}
+  return {P,V,prod:f.map(g=>g(P))}}
+const volume=(P,s,cap)=>{const V=lames([P],s,cap).V;let v=0;for(let g=0;g<6;g++)v+=V[g]*M.tot6[g];return v};
+// --- cartes simulées à l'avance (chaine/10_simulations.py), lues à la demande ---
+const LV=Float32Array.from({length:256},(_,q)=>(q/128)**2),CQ=new Map();let panne=false;
+async function lireGz(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+function carte(k){let c=CQ.get(k);if(c&&(c.d||c.t>Date.now()))return c.d;c={d:null,t:Infinity};CQ.set(k,c);panne=false;
+  lireGz(`eau/${k}.bin`).then(b=>{const n=C.n,L=[];for(let o=0;o<b.length;o+=n){const q=new Uint8Array(n),av=L[L.length-1];let v=0;for(let i=0;i<n;i++){v=(v+b[o+i])&255;q[i]=av?v+av[i]:v}L.push(q)}c.d=L;sched()})
+    .catch(()=>{c.t=Date.now()+4000;panne=true;sched()});return null}
+// L'heure la plus forte de la pluie, et les sols simulés qui l'encadrent : le mélange rend autant d'eau que le vrai sol à cette heure-là
+function heureForte(h,s,cap){let i=0,av=0;for(let k=1;k<h.length;k++)if(h[k]>h[i])i=k;for(let k=0;k<i;k++)av+=h[k];
+  const P=Math.min(h[i],M.eau.pluies[M.eau.pluies.length-1]),T=M.tot6,v=(f,a,b)=>(f[1](b)-f[1](a))*(T[1]+T[4])+(f[2](b)-f[2](a))*(T[2]+T[5]),
+    x=v(cumuls(s),av,av+P),[n0,n1]=[0,1].map(k=>v(cumuls(k),0,P)),f=n1>n0?(x-n0)/(n1-n0):s,w=Math.min(Math.max(f,0),1);
+  return {P,cap,S:P<0.5?[]:[[0,1-w],[1,w]].filter(q=>q[1]>0.001)}}
+const fichiers=(E,tr)=>[...new Set([...E.S.map(([k])=>`c${E.cap}s${k}`),...(tr&&E.S.length?[`c${E.cap}s0`,`t${E.cap}s0`]:[])])];
+// part du chemin entre deux pluies simulées, comptée en volume d'eau ruisselé
+const part=(P,a,b,k,cap)=>{const va=a?volume(a,k,cap):0,vb=volume(b,k,cap);return vb>va?Math.min(Math.max((volume(P,k,cap)-va)/(vb-va),0),1):(P-a)/(b-a)};
+// hauteur d'eau (m) de chaque cellule mouillée ; tr : part des travaux, de 0 à 1
+function eauDe(E,tr,out){out.fill(0);const n=C.n,N=M.eau.pluies,[ta,tb]=M.eau.travaux,ia=N.indexOf(ta),ib=N.indexOf(tb),P=E.P;
+  for(const [k,w] of E.S){const L=carte(`c${E.cap}s${k}`),R=tr?carte(`t${E.cap}s0`):null,S=tr?carte(`c${E.cap}s0`):null;let j=0;while(N[j]<P)j++;
+    const f=part(P,j?N[j-1]:0,N[j],k,E.cap),A=j?L[j-1]:null,Z=L[j],g=R?P<=ta?0:P>=tb?1:part(P,ta,tb,k,E.cap):0;
+    for(let i=0;i<n;i++){let h=LV[Z[i]]*f+(A?LV[A[i]]*(1-f):0);if(!h)continue;
+      if(R){const a=LV[S[ia][i]];h-=tr*(P<=ta?a?h*(1-LV[R[0][i]]/a):0:(a-LV[R[0][i]])*(1-g)+(LV[S[ib][i]]-LV[R[1][i]])*g);if(h<0)h=0}
+      out[i]+=w*h}}
+  return out}
+// hauteur sur chaque point des axes de rue (un tous les 2 m) : la plus forte dans un carré de 6 m
+function surAxes(H,mx){const v=AX.v;for(let a=0,o=0;a<AX.n;a++){let m=0;for(let k=0;k<9;k++){const i=v[o++];if(i>=0&&H[i]>m)m=H[i]}mx[a]=m}return mx}
+function kmRues(mx,L){const c=L.map(()=>0);for(let a=0;a<AX.n;a++){const m=mx[a];if(m<L[0]||!inSec(AX.c[a]))continue;for(let k=0;k<L.length;k++)if(m>=L[k])c[k]++}return c.map(v=>v*2/1000)}
 function inSec(p){if(!sec)return true;const q=SQ(sec),x=p%M.W,y=(p-x)/M.W;return x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3]}
 // --- désimperméabilisation : surfaces après travaux ---
-let FA1,PA1,T1,moved=0;
+let T1,moved=0;
 // un seul taux pour toutes les surfaces imperméables des zones bâties, hors rues et toits (sites repérés compris)
-function applyRate(){
-  FA1.set(F.A);PA1.set(M.A);T1=[...M.tot6];const f=taux/100,q=F.ds,dp=M.ds.depA;moved=M.ds.tot*f;
-  if(f){for(let i=0;i<F.n;i++){const v=q[i]*f;if(v){const a=i*5;FA1[a]-=v;FA1[a+2]+=v}}
-    for(let k=0;k<M.nd;k++){const u=dp[k]*f;if(u){PA1[k*6]-=u;PA1[k*6+1]+=u}}}
-  T1[0]-=moved;T1[1]+=moved;
-  for(let i=0;i<FA1.length;i++)if(FA1[i]<0)FA1[i]=0;for(let i=0;i<PA1.length;i++)if(PA1[i]<0)PA1[i]=0}
+function applyRate(){T1=[...M.tot6];moved=M.ds.tot*taux/100;T1[0]-=moved;T1[1]+=moved}
 // --- calcul d'un état complet ---
-function stateOf(Lm,ph,H){const A=ph?FA1:F.A,PA=ph?PA1:M.A;flow(Lm.I,A,H,ph?W1:W0);const pd=pond(Lm.V,PA);
-  const hit=new Uint8Array(B.n),P=B.pairs,pos=[];
-  for(let i=0;i<P.length;i+=5)if(pd.L[P[i]]-P[i+2]/100>=0.2&&!hit[P[i+1]]){hit[P[i+1]]=1;pos.push(P[i+3],P[i+4])}
-  for(let i=0;i<F.n;i++){const b=F.bat[i];if(b&&H[i]>=0.2&&!hit[b-1]){hit[b-1]=1;pos.push(F.i[i]%M.W,Math.floor(F.i[i]/M.W))}}
+function stateOf(E,ph,H,mx){eauDe(E,ph?taux/100:0,H);
+  const hit=new Uint8Array(B.n),P=B.pairs,pos=[];   // touché : au moins 5 cellules (20 m²) à 20 cm contre ses murs
+  for(let i=0;i<P.length;){const b=P[i];let c=0,m=0,o=0;for(;P[i]===b;i+=2){const h=H[P[i+1]];if(h>=0.2)c++;if(h>m){m=h;o=C.i[P[i+1]]}}if(c>=5){hit[b]=1;pos.push(o%M.W,Math.floor(o/M.W))}}
   let nb=0,hb=0;for(let b=0;b<B.n;b++)if(hit[b]&&(!sec||B.sec[b]===sec)){nb++;if(B.hab[b])hb++}
-  return {pd,pos,hit,nb,hb,k10:roadKm(H,0.1),k20:roadKm(H,0.2),k5:roadKm(H,0.05)}}
+  const [k10,k20]=kmRues(surAxes(H,mx),[0.1,0.2]);return {pos,hit,nb,hb,k10,k20,mx}}
 function balance(Lm,ph){const T=ph?T1:M.tot6,rain=Lm.P/1000*M.lieu.aire;let prod=0,after=0;
-  for(let g=0;g<3;g++){prod+=T[g]*Lm.prod[g]/1000+T[g+3]*Lm.prod[g]/1000;after+=T[g]*Lm.V[g]/1000+T[g+3]*Lm.V[g+3]/1000}
+  for(let g=0;g<3;g++){prod+=(T[g]+T[g+3])*Lm.prod[g]/1000;after+=(T[g]*Lm.V[g]+T[g+3]*Lm.V[g+3])/1000}
   return {rain,abs:rain-prod,egout:prod-after,surf:after,prod}}
 let H0,H1,last;
 function update(){
@@ -468,42 +482,36 @@ function update(){
   $('pt').textContent=`Pluie de retour en ${D} h : `+[2,10,30,100].map(t=>`${t} ans ≈ ${nf(gum(D,-Math.log(-Math.log(1-1/t))))} mm`).join(' · ');
   const h=series();drawHyeto(h,src);
   if(!ready)return;
+  const E=heureForte(h,s,cap),manque=fichiers(E,taux>0).filter(k=>!carte(k)).length;
+  $('hF').hidden=h.length<2||!E.P;$('hF').textContent=`La carte montre l’heure la plus forte : ${fr(E.P)} mm en 1 h.`;
+  $('att').hidden=!manque;$('att').textContent=panne?'La carte n’a pas pu être chargée. Vérifiez la connexion, puis changez un réglage.':'Chargement de la carte…';
+  if(manque){for(const k of ['fs','fv','fb','fg'])$(k).textContent='…';for(const k of ['fsc','fvc','fbc','fgc'])$(k).textContent='';if(panne)setTimeout(sched,5000);return}
   const Lm=lames(h,s,cap);
-  const s0=stateOf(Lm,0,H0),s1=stateOf(Lm,1,H1);cur=phase?s1:s0;const H=phase?H1:H0;
+  const s0=stateOf(E,0,H0,MX0),s1=taux?stateOf(E,1,H1,MX1):s0;if(!taux)H1.set(H0);cur=phase?s1:s0;const H=phase?H1:H0;
   last={Lm,s0,s1,H};
-  paint(cur.pd.L,H,s0.pd.L,H0);if(!layerW)paintImp();if(V3&&is3d)V3.refresh();if(prof)drawProf();
+  paint(H);if(!layerW)paintImp();if(V3&&is3d)V3.refresh();if(prof)drawProf();
   $('fs').innerHTML=U(km(cur.k10));$('fsc').textContent=`${km(cur.k20)} à plus de 20 cm`;
   $('fv').innerHTML=U(surfTxt);$('fvc').textContent='eau qui coule ou qui stagne';
   $('fb').textContent=nf(cur.nb);$('fbc').textContent=cur.nb?`dont ${cur.hb} habitation${cur.hb>1?'s':''} · eau dehors`:'';
   const tot=h.reduce((a,b)=>a+b,0),pOk=src!=='prev'||fenetre(h.length).ok,rd=pOk?`${tot>0&&(tot<3||src==='prev')?fr(tot,1):nf(tot)} mm en ${h.length} h`:'prévision indisponible';$('secHint').hidden=!(src==='prev'&&tot<3&&layerW);$('rainSum').textContent=rd;if(!pOk){for(const k of ['fs','fv','fb'])$(k).textContent='–';for(const k of ['fsc','fvc','fbc'])$(k).textContent='prévision indisponible'}if(src==='prev')$('secT').textContent=pOk?'Presque pas de pluie prévue jusqu’au '+jour(fenetre(h.length).t0+h.length*3600):'Prévision indisponible pour le moment';
-  ctx=[sec?M.lieu.secteurs[sec-1].nom:TOUT(),src==='reel'?M.pluies.evts[+$('evt').value].nom:src==='prev'?'prévision Météo-France du '+jour(maint())+' au '+jour(maint()+radio('hz')*3600):'averse type',rd,`sol ${etat(s)}${M.lieu.sol?` (${nomSol().toLowerCase()})`:''}`,'égouts '+EGA[cap][0]];
+  ctx=[sec?M.lieu.secteurs[sec-1].nom:TOUT(),src==='reel'?M.pluies.evts[+$('evt').value].nom:src==='prev'?'prévision Météo-France du '+jour(maint())+' au '+jour(maint()+radio('hz')*3600):'averse type',rd,...(h.length>1&&E.P?[`heure la plus forte : ${fr(E.P)} mm`]:[]),`sol ${etat(s)}${M.lieu.sol?` (${nomSol().toLowerCase()})`:''}`,'égouts '+EGA[cap][0]];
   $('brief').textContent=[...ctx,!taux?'sans travaux':mv?`après travaux (${taux} %)`:'avant travaux'].join(' · ');$('cmpSub').textContent=ctx.join(' · ');
-  drawBalance(Lm);drawGain(Lm);drawStreets(H);
-  clearTimeout(ctimer);if(src==='type')ctimer=setTimeout(()=>drawChart(s,cap,+pl.value,D),250);
+  drawBalance(Lm);drawGain(Lm);drawStreets(cur.mx);
+  clearTimeout(ctimer);if(src==='type'&&$('dDet').open)ctimer=setTimeout(()=>drawChart(s,cap,+pl.value,D),250);
 }
 let ctimer=0,ctx=[];
 let surfTxt='–';
-function raster(L,H,Wd,Gb,K){const W=M.W,list=[];
-  for(let i=0;i<C.n;i++){const z=L[C.k[i]]-C.h[i]/100;if(z<0.005)continue;const o=C.i[i];if(z>Gb[o]){if(!Gb[o])list.push(o);Gb[o]=z;if(K)K[o]=2}}
-  for(let i=0;i<F.n;i++){const z=H[i];if(z<0.005)continue;const o=F.i[i],r=z<0.02?0:Math.min(3,Math.floor(Wd[i]/4+0.25)),r2=r*r+r;
-    for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r2)continue;const q=o+dy*W+dx;if(q<0||q>=Gb.length||M.isb[q])continue;if(z>Gb[q]){if(!Gb[q])list.push(q);Gb[q]=z;if(K)K[q]=1}}}
-  return list}
 const DIF=[[0.005,'#bfe3c6','0,5 à 2 cm'],[0.02,'#5fb878','2 à 5 cm'],[0.05,'#1f7a3e','plus de 5 cm']];
 const COL=[[0,0,0],...RGB,...DIF.map(d=>[1,3,5].map(i=>parseInt(d[1].slice(i,i+2),16)))];
 let surfB=0;
-function paint(L,H,LB,HB){const W=M.W;
-  for(const o of painted){G[o]=0;KD[o]=0;CL[o]=0;GB[o]=0}
-  let list=raster(L,H,phase?W1:W0,G,KD);
-  if(mv===2){const lb=raster(LB,HB,W0,GB,null);const seen=new Set(list);for(const o of lb)if(!seen.has(o))list.push(o)}
-  painted=Int32Array.from(list);let surf=0;
-  for(const o of painted){const z=G[o];if(z>=0.1&&inSec(o))surf++;
-    if(mv===2){const dz=GB[o]-z;CL[o]=dz>=0.05?8:dz>=0.02?7:dz>=0.005?6:0}
-    else CL[o]=z>=0.02?1+cls(z):0}
+function paint(H){let surf=0;
+  for(let i=0;i<C.n;i++){const o=C.i[i],z=H[i];G[o]=z;GB[o]=H0[i];if(z>=0.1&&inSec(o))surf++;
+    if(mv===2){const dz=H0[i]-z;CL[i]=dz>=0.05?8:dz>=0.02?7:dz>=0.005?6:0}else CL[i]=z>=0.02?1+cls(z):0}
   surfTxt=surf*4>=1e4?fr(surf*4/1e4,surf*4>=1e5?0:1)+' ha':nf(surf*4)+' m²';
   pyramid()}
 function pyramid(){const W=M.W;
   for(let k=0;k<3;k++){const P=PY[k],w=P.w,d=P.img.data;P.c.fill(0);
-    for(const o of painted){const c=CL[o];if(!c)continue;const x=o%W,y=(o-x)/W,q=(y>>k)*w+(x>>k);if(c>P.c[q])P.c[q]=c}
+    for(let i=0;i<C.n;i++){const c=CL[i];if(!c)continue;const o=C.i[i],x=o%W,y=(o-x)/W,q=(y>>k)*w+(x>>k);if(c>P.c[q])P.c[q]=c}
     d.fill(0);for(let q=0;q<P.c.length;q++){const c=P.c[q];if(!c)continue;const v=COL[c];d[q*4]=v[0];d[q*4+1]=v[1];d[q*4+2]=v[2];d[q*4+3]=c>=6?235:255}
     WC[k].getContext('2d').putImageData(P.img,0,0)}
   redraw()}
@@ -568,10 +576,10 @@ function etatPrev(){const p=M.pluies.prev,r=p.recu/1e3,auj=jour(Date.now()/1e3),
   $('pinfo').innerHTML=ok?`<b>Prévision à jour</b>, vérifiée ${quand(r)}à ${hm(r)}. ${p.calcul?`Dernier calcul de Météo-France : ${quand(p.calcul)}à ${heure(p.calcul)}.`:'Source : Météo-France.'}`
     :majEtat==='cours'?'Vérification de la prévision…'
     :`<b>Prévision pas à jour</b> : le service météo ne répond pas. Dernière prévision reçue : ${jourL(r)} à ${hm(r)}. Nouvel essai dans quelques minutes.`}
-function drawBalance(Lm){const b=balance(Lm,phase),T=b.rain||1,stock=cur.pd.tot;
-  const rows=[['Absorbée par le sol',b.abs,'#5aa36e'],['Évacuée par les égouts',b.egout,'#7d6bd1'],['Retenue dans les creux',Math.min(stock,b.surf),'#1d5fc4'],['Vers les cours d’eau, en surface',Math.max(b.surf-stock,0),'#3f8fe6']];
+function drawBalance(Lm){const b=balance(Lm,phase),T=b.rain||1;
+  const rows=[['Absorbée par le sol',b.abs,'#5aa36e'],['Évacuée par les égouts',b.egout,'#7d6bd1'],['Reste en surface : rues, creux, cours d’eau',b.surf,'#3f8fe6']];
   $('bilan').innerHTML=`<div class="bar"><span>Pluie tombée sur les ${fr(M.lieu.aire/1e6,0)} km²</span><b>${m3(b.rain)}</b></div>`+rows.map(([n,v,c])=>`<div class="bar"><span>${n}</span><b>${m3(v)} · ${nf(100*v/T)} %</b><div><i style="width:${100*v/T}%;background:${c}"></i></div></div>`).join('');
-  $('bnote').textContent=(!taux?'Sans':phase?'Après':'Avant')+' travaux. Le ruissellement qui reste en surface rejoint '+(M.lieu.exutoire||'les cours d’eau en aval')+'.'}
+  $('bnote').textContent=(!taux?'Sans':phase?'Après':'Avant')+' travaux. Ce qui reste en surface coule dans les rues, remplit les creux et finit par rejoindre '+(M.lieu.exutoire||'les cours d’eau en aval')+'.'}
 function drawGain(Lm){const {s0,s1}=last,b0=balance(Lm,0),b1=balance(Lm,1),ev=b0.prod-b1.prod;
   $('gtxt').innerHTML=moved?`<b>${fr(moved/1e4,0)} ha rendus perméables</b>${taux} % des cours, parkings, places, allées et terrasses des zones bâties : ${m3(ev)} de ruissellement évités à la source sur cette pluie, soit ${fr(ev/moved*1000)} mm par m² transformé.`:'<b>Aucune surface transformée</b>Réglez le curseur « Désimperméabiliser » à gauche.';
   const dm=v=>v>0?'−'+mr(v):'0 m',dn=v=>v>0?'−'+nf(v):'0',dv=v=>v>0?'−'+m3(v):'0 m³';
@@ -581,18 +589,20 @@ function drawGain(Lm){const {s0,s1}=last,b0=balance(Lm,0),b1=balance(Lm,1),ev=b0
   $('cmpTab').tBodies[0].innerHTML=T.map(([n,a,b,d])=>`<tr><td>${n}</td><td class="n">${a}</td><td class="n">${b}</td><td class="n gn">${d}</td></tr>`).join('');
   $('fg').innerHTML=U(m3(ev));$('fgc').textContent=moved?`${fr(moved/1e4,0)} ha rendus perméables`:'aucuns travaux réglés'}
 let rows=[];
-function drawStreets(H){const n=M.rues.noms.length,mx=new Float32Array(n+1),c10=new Uint32Array(n+1);
-  for(let i=0;i<F.n;i++){const s=F.st[i];if(!s||!F.road[i])continue;if(sec&&F.sec[i]!==sec)continue;const z=H[i];if(z>mx[s])mx[s]=z;if(z>=0.1)c10[s]++}
+function drawStreets(A){const n=M.rues.noms.length,mx=new Float32Array(n+1),c10=new Uint32Array(n+1);
+  for(let i=0;i<AX.n;i++){const s=AX.s[i],z=A[i];if(!s||z<0.05||!inSec(AX.c[i]))continue;if(z>mx[s])mx[s]=z;if(z>=0.1)c10[s]++}
   rows=[];for(let s=1;s<=n;s++)if(mx[s]>=0.05)rows.push([s,mx[s],c10[s]*2]);
   rows.sort((a,b)=>b[1]-a[1]);
-  $('rtxt').textContent=rows.length?`${rows.length} rues avec plus de 5 cm d’eau qui coule par endroits${sec?' dans ce carré':''}. Cliquez une rue pour la voir.`:'Aucune rue au-delà de 5 cm avec ces réglages.';
+  $('rtxt').textContent=rows.length?`${rows.length} rues avec plus de 5 cm d’eau par endroits${sec?' dans ce carré':''}. Cliquez une rue pour la voir.`:'Aucune rue au-delà de 5 cm avec ces réglages.';
   $('rtab').tBodies[0].innerHTML=rows.slice(0,15).map(([s,z,l])=>{const [nm,cm]=M.rues.noms[s-1];return `<tr data-r="${s}"><td>${esc(nm)}<small>${esc(cm)}</small></td><td class="n">${Math.round(z*100)} cm</td><td class="n">${l?nf(l)+' m':'–'}</td></tr>`}).join('')}
 $('rtab').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)goStreet(+tr.dataset.r)});
 $('copy').onclick=async()=>{const t=['Rue\tCommune\tHauteur max (cm)\tLongueur au-dela de 10 cm (m)',...rows.map(([s,z,l])=>M.rues.noms[s-1].join('\t')+`\t${Math.round(z*100)}\t${l}`)].join('\n');
   try{await navigator.clipboard.writeText(t);$('copyT').textContent=`${rows.length} rues copiées`}catch{$('copyT').textContent='Copie refusée'}setTimeout(()=>$('copyT').textContent='Copier les résultats',1800)};
 function drawChart(s,cap,p,D){const sv=$('chart'),W=sv.clientWidth||300,H=200,L=46,Rr=12,T=12,Bt=26,pm=MAXP[D];
   const st=D==='24'?15:D==='3'?8:6,P=[];
-  for(let x=st;x<=pm;x+=st){const Lm=lames(design(D,x),s,cap);flow(Lm.I,phase?FA1:F.A,QF);P.push([x,roadKm(QF,0.1)])}
+  const E=[];for(let x=st;x<=pm;x+=st)E.push([x,heureForte(design(D,x),s,cap)]);
+  if(E.flatMap(e=>fichiers(e[1],phase)).filter(k=>!carte(k)).length)return;   // la page se redessine à l'arrivée du fichier
+  for(const [x,e] of E)P.push([x,kmRues(surAxes(eauDe(e,phase?taux/100:0,QF),MXC),[0.1])[0]]);
   P.unshift([0,0]);
   const ym=Math.max(0.5,...P.map(v=>v[1])),stp=[0.1,0.2,0.5,1,2,5,10,20,50].find(v=>ym/v<=5)||100,ymax=Math.ceil(ym/stp)*stp;
   const x=r=>L+(W-L-Rr)*r/pm,y=h=>T+(H-T-Bt)*(1-h/ymax);
@@ -634,14 +644,14 @@ const up=e=>{pts.delete(e.pointerId);box.style.cursor='grab'};box.addEventListen
 box.addEventListener('pointerleave',()=>{if(is3d)return;$('tip').style.display='none'});
 function tipText(X,Y){const o=Y*M.W+X,z=G[o],site=M.sites.find(q=>X>=q.box[0]&&X<=q.box[2]&&Y>=q.box[1]&&Y<=q.box[3]);
   const cm=v=>v<0.005?'0 cm':v<0.02?'moins de 2 cm':Math.round(v*100)+' cm';
-  let txt=M.isb[o]?'bâtiment':mv===2?(z||GB[o]?`avant travaux ${cm(GB[o])}, après ${cm(z)}`:'pas d’eau ici'):z<0.02?'moins de 2 cm d’eau':`${Math.round(z*100)} cm d’eau ${KD[o]===2?'qui stagne':'qui coule'}`;
+  let txt=M.isb[o]?'bâtiment':mv===2?(z||GB[o]?`avant travaux ${cm(GB[o])}, après ${cm(z)}`:'pas d’eau ici'):z<0.02?'moins de 2 cm d’eau':z>2?'plus de 2 m d’eau':`${Math.round(z*100)} cm d’eau`;
   if(site)txt+=` · ${site.name} (${fr(site.a,0)} m² imperméables)`;
   return txt}
 function tip(e,r){if(!ready||e.target.closest('.toolbar,.controls,#legend'))return;const X=Math.floor((e.clientX-r.left-tx)/s),Y=Math.floor((e.clientY-r.top-ty)/s),t=$('tip');
   if(X<0||Y<0||X>=M.W||Y>=M.H){t.style.display='none';return}
   t.textContent=tipText(X,Y);t.style.display='block';t.style.left=Math.min(e.clientX-r.left+12,box.clientWidth-t.offsetWidth-4)+'px';t.style.top=(e.clientY-r.top+12)+'px'}
 // --- profil de rue (données chargées au premier profil demandé) ---
-let PR=null,PRload=null,prof=null,GPV=null,GPVlist=[];
+let PR=null,PRload=null,prof=null,GPV=null;
 function loadProf(){if(!PRload)PRload=fetch('profils.json').then(r=>r.json()).then(d=>{const z0=(d.z0||0)*100,z=Float32Array.from(dec(d.z,Uint16Array),v=>v+z0);let o=0;PR=new Map();
   for(const [id,n,v] of d.s){PR.set(id,{id,n,v,z:z.subarray(o,o+n)});o+=n}return PR});return PRload}
 // position (en cellules de 2 m) des n points du profil, un tous les 2 m le long du tracé
@@ -652,7 +662,7 @@ function samples(p){const v=p.v,ns=v.length/2,pts=new Float32Array(p.n*2);let k=
   return pts}
 function waterAt(A,x,y){const X=Math.floor(x),Y=Math.floor(y);let m=0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=X+dx,b=Y+dy;if(a<0||b<0||a>=M.W||b>=M.H)continue;const q=b*M.W+a;if(!M.isb[q]&&A[q]>m)m=A[q]}return m}
-function beforeArr(){if(mv!==1||!last||!layerW)return null;if(!GPV)GPV=new Float32Array(M.W*M.H);for(const o of GPVlist)GPV[o]=0;GPVlist=raster(last.s0.pd.L,H0,W0,GPV,null);return GPV}
+function beforeArr(){if(mv!==1||!last||!layerW)return null;if(!GPV)GPV=new Float32Array(M.W*M.H);for(let i=0;i<C.n;i++)GPV[C.i[i]]=H0[i];return GPV}
 const segD2=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return (ax+dx*t-px)**2+(ay+dy*t-py)**2};
 async function pickStreet(X,Y){await loadProf();let best=0,bd=36;
   for(const p of PR.values()){const b=M.rues.box[p.id-1];if(X<b[0]-6||X>b[2]+6||Y<b[1]-6||Y>b[3]+6)continue;const v=p.v;
@@ -757,7 +767,7 @@ $('fAvis').onsubmit=async e=>{e.preventDefault();const n=document.querySelector(
     if(!r.ok)throw new Error(r.status);$('fAvis').reset();$('fAvis').hidden=true;$('aMerci').hidden=false}
   catch(x){$('aErr').textContent=x.message==='429'?'Beaucoup d’avis ont été reçus aujourd’hui. Réessayez demain.':'L’avis n’a pas pu être envoyé. Votre texte est gardé : réessayez dans un instant.'}
   $('aEnv').disabled=false};
-$('reset').onclick=()=>{$('sP').checked=true;$('hz24').checked=true;$('d1').checked=true;$('pluie').max=60;$('pluie').value=22;$('e10').checked=true;taux=0;$('taux').value=0;mv=0;phase=0;layerW=true;if(M&&ready)applyRate();infoTaux();legend();sched()};
+$('reset').onclick=()=>{$('sP').checked=true;$('hz24').checked=true;$('d1').checked=true;$('pluie').max=45;$('pluie').value=22;$('e10').checked=true;taux=0;$('taux').value=0;mv=0;phase=0;layerW=true;if(M&&ready)applyRate();infoTaux();legend();sched()};
 let mark='';
 function goBox(b,label){const w=Math.max(b[2]-b[0],60),h=Math.max(b[3]-b[1],60);fit(b[0]-w*0.3,b[1]-h*0.3,w*1.6,h*1.6);
   $('hl').innerHTML=`<rect x="${b[0]-4}" y="${b[1]-4}" width="${b[2]-b[0]+8}" height="${b[3]-b[1]+8}" fill="none" stroke="#f2b705" stroke-width="3" rx="6" vector-effect="non-scaling-stroke"/>`}
@@ -768,27 +778,18 @@ $('find').addEventListener('change',()=>{const v=$('find').value.trim().toLowerC
   const ri=M.rues.noms.findIndex(([n,c])=>`${n} (${c})`.toLowerCase()===v)+1||M.rues.noms.findIndex(([n])=>n.toLowerCase().includes(v))+1;if(ri)goStreet(ri)});
 new ResizeObserver(()=>{if(ready)sched()}).observe($('chart'));
 // --- chargement ---
-async function get(url,onp){const res=await fetch(url);if(!res.ok)throw new Error(url);const rd=res.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got)}return new Blob(parts).arrayBuffer()}
-let QF;
+let QF,MX0,MX1,MXC;
 (async()=>{
-  const got=[0,0],show=()=>{$('load').textContent=`Chargement des données… ${fr((got[0]+got[1])/1e6)} Mo sur 13 Mo`};
-  const [jb,fbj]=await Promise.all([get('donnees.json',g=>{got[0]=g;show()}),get('flux.json',g=>{got[1]=g;show()})]);
-  M=JSON.parse(new TextDecoder().decode(jb));
-  const c=M.cells;C={n:c.n,i:dec(c.i,Uint32Array),k:dec(c.k,Uint16Array),h:dec(c.h,Uint16Array)};
-  M.top=dec(M.top,Float32Array);M.V=dec(M.V,Float32Array);M.Vmax=dec(M.Vmax,Float32Array);M.out=dec(M.out,Int32Array);M.topo=dec(M.topo,Int32Array);M.A=dec(M.areas,Float32Array);
-  M.ds.depA=dec(M.ds.dep,Float32Array);
-  B={n:M.bat.n,pairs:dec(M.bat.pairs,Int32Array),sec:M.bat.sec,hab:M.bat.hab};
-  const n=M.flux.n,NB=Math.ceil(M.W*M.H/8),fb=dec(JSON.parse(new TextDecoder().decode(fbj)).b,Uint8Array);let off=0;
-  const take=(T,len)=>{const bytes=fb.slice(off,off+len*T.BYTES_PER_ELEMENT);off+=bytes.length;return new T(bytes.buffer)};
-  const bat=take(Uint16Array,n),qa=take(Uint8Array,5*n),kq=take(Uint8Array,n),fl=take(Uint8Array,n),fbits=take(Uint8Array,NB),bits=take(Uint8Array,NB),st=take(Uint16Array,n);
-  const idx=new Uint32Array(n);let j=0;for(let o=0;o<M.W*M.H&&j<n;o++)if((fbits[o>>3]>>(7-(o&7)))&1)idx[j++]=o;
-  const A=new Float32Array(5*n),lt=new Float32Array(256);for(let q=0;q<256;q++)lt[q]=Math.expm1(q*Math.log1p(M.flux.amax)/255);
-  for(let g=0;g<5;g++)for(let i=0;i<n;i++)A[i*5+g]=lt[qa[g*n+i]];
-  F={n,i:idx,A,kc:Float32Array.from(kq,v=>0.02*Math.exp(v/255*Math.log(50))),bat,st,urb:fl.map(v=>v&1),road:fl.map(v=>(v>>1)&1),sec:fl.map(v=>v>>2)};
-  {const dq=dec(M.ds.q,Uint8Array),k=Math.log1p(M.ds.amax)/255;F.ds=new Float32Array(n);for(let i=0;i<n;i++)F.ds[i]=Math.min(Math.expm1(dq[i]*k),A[i*5])}
-  H0=new Float32Array(n);H1=new Float32Array(n);W0=new Float32Array(n);W1=new Float32Array(n);QF=new Float32Array(n);FA1=new Float32Array(F.A.length);PA1=new Float32Array(M.A.length);
-  G=new Float32Array(M.W*M.H);GB=new Float32Array(M.W*M.H);KD=new Uint8Array(M.W*M.H);CL=new Uint8Array(M.W*M.H);M.isb=new Uint8Array(M.W*M.H);for(let o=0;o<M.W*M.H;o++)M.isb[o]=(bits[o>>3]>>(7-(o&7)))&1;
+  const [d,b]=await Promise.all([fetch('donnees.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),lireGz('eau/plan.bin')]);M=d;
+  const N=M.W*M.H,NB=Math.ceil(N/8),n=M.eau.n;let off=0;const take=(T,len)=>{const x=b.slice(off,off+len*T.BYTES_PER_ELEMENT);off+=x.length;return new T(x.buffer)};
+  const bits=take(Uint8Array,NB),eau=take(Uint8Array,NB),axe=take(Uint32Array,M.eau.axes),num=take(Uint16Array,M.eau.axes),pairs=take(Uint32Array,2*M.eau.paires);
+  M.isb=new Uint8Array(N);const i=new Uint32Array(n),rang=new Int32Array(N).fill(-1);let j=0;
+  for(let o=0;o<N;o++){const k=7-(o&7);M.isb[o]=(bits[o>>3]>>k)&1;if((eau[o>>3]>>k)&1){rang[o]=j;i[j++]=o}}
+  C={n,i};B={n:M.bat.n,pairs,sec:M.bat.sec,hab:M.bat.hab};
+  AX={n:axe.length,c:axe,s:num,v:new Int32Array(9*axe.length)};{let o=0;for(const c of axe){const x=c%M.W,y=(c-x)/M.W;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,q=y+dy;AX.v[o++]=a<0||q<0||a>=M.W||q>=M.H?-1:rang[q*M.W+a]}}}
+  H0=new Float32Array(n);H1=new Float32Array(n);QF=new Float32Array(n);CL=new Uint8Array(n);MX0=new Float32Array(AX.n);MX1=new Float32Array(AX.n);MXC=new Float32Array(AX.n);
+  G=new Float32Array(N);GB=new Float32Array(N);
+  for(const v of [0,10,20])if(!M.eau.egouts.includes(v)){$('e'+v).disabled=true;$('egaN').hidden=false}
   remplirLieu();
   $('evt').innerHTML=M.pluies.evts.map((e,i)=>`<option value="${i}">${esc(e.nom)}</option>`).join('');
   // Prévision à l'ouverture, puis une fois par heure tant que la page reste ouverte : celle du site (api/prevision,

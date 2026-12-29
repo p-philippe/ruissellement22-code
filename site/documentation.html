@@ -49,6 +49,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 @media(max-width:640px){.toc{columns:1}main h2{font-size:22px}}
 @media(max-width:370px){.brand{font-size:16px}header .wrap{padding:0 10px;gap:6px}}
 </style>
+<script defer src="frequentation.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -57,7 +58,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 </div></header>
 <main class="wrap">
 <h1>Documentation</h1>
-<p class="lead">Ce que montre Ruissellement22, comment s’en servir et comment c’est calculé. Les images et les chiffres sont ceux de Saint-Brieuc, sur toute la commune. Les images montrent toutes la même averse : 22 mm en une heure, sol plutôt sec (état du 28 décembre 2026).</p>
+<p class="lead">Ce que montre Ruissellement22, comment s’en servir et comment c’est calculé. Les images et les chiffres sont ceux de Saint-Brieuc, sur toute la commune. Les images montrent toutes la même averse : 22 mm en une heure, sol plutôt sec (état du 29 décembre 2026).</p>
 <div class="card"><ul class="toc"><li><a href="#montre">Ce que montre le site</a></li><li><a href="#pluie">Choisir la pluie</a></li><li><a href="#rue">Chercher une rue</a></li><li><a href="#travaux">Désimperméabiliser</a></li><li><a href="#compare">Comparer avant et après</a></li><li><a href="#3d">Vue 3D</a></li><li><a href="#profil">Profil de rue</a></li><li><a href="#methode">Méthode de calcul</a></li><li><a href="#etude">L’étude de départ</a></li><li><a href="#ville">Faire la carte d’une autre ville</a></li><li><a href="#limites">Limites</a></li><li><a href="#sources">Sources des données</a></li><li><a href="#avis">Donner son avis</a></li><li><a href="#licence">Code source et licence libre</a></li></ul></div>
 
 <h2 id="montre">Ce que montre le site</h2>
@@ -82,7 +83,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <h2 id="compare">Comparer avant et après</h2>
 <p>Le bouton « Comparer avant et après » donne les mètres de rue inondés, les bâtiments touchés, l’eau qui ruisselle et l’eau envoyée aux égouts, pour la même pluie.</p>
 <figure><a href="doc/5-avant-apres.jpg"><img src="doc/5-avant-apres.jpg" width="1800" height="1131" loading="lazy" alt="Tableau avant et après travaux"></a><figcaption>Averse de 22 mm en 1 h, sol plutôt sec, taux global de désimperméabilisation de 50 %.</figcaption></figure>
-<p>Dans cet exemple, le centre-ville passe d’environ 320 m à 230 m de rues sous plus de 10 cm d’eau, et environ 41 000 m³ de ruissellement sont évités sur la commune. L’effet vient du nombre de surfaces traitées.</p>
+<p>Dans cet exemple, le centre-ville passe d’environ 2 km à 1,75 km de rues sous plus de 10 cm d’eau, et environ 41 000 m³ de ruissellement sont évités sur la commune. L’effet vient du nombre de surfaces traitées.</p>
 
 <h2 id="3d">Vue 3D</h2>
 <p>Le bouton « Vue 3D » montre le quartier en relief, avec les bâtiments à leur hauteur réelle et l’eau posée sur le terrain. On tourne, on zoome, on survole le sol pour lire la hauteur d’eau. Le relief est à l’échelle réelle ; on peut l’accentuer (×2, ×3) pour mieux voir les pentes.</p>
@@ -96,11 +97,15 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <h3>1. La pluie, heure par heure</h3>
 <p>Les averses types et leur fréquence viennent des pluies mesurées à la station Météo-France de Saint-Brieuc–Trémuson depuis 1993. La prévision vient des modèles de Météo-France ; elle est rechargée à l’ouverture de la page, puis toutes les heures. Le site en garde aussi une copie de secours, mise à jour chaque jour entre 5 h et 7 h, après les calculs de la nuit, puis dans la journée. Si aucune prévision récente n’est disponible, la page le dit et n’affiche pas de résultat.</p>
 <h3>2. Ce qui ruisselle</h3>
-<p>Les photos aériennes de l’IGN, avec ses bâtiments et ses routes, classent le sol : imperméable (45 % de la commune), végétation (49 %), sol nu (6 %). Les surfaces imperméables rendent toute la pluie sauf 1,5 mm. La végétation et le sol nu en gardent une part qui dépend de l’état du sol, selon une méthode courante en hydrologie (les « numéros de courbe »). En zone bâtie, la capacité des égouts est retirée heure par heure.</p>
-<h3>3. Où l’eau coule</h3>
-<p>Le calcul va 1 km plus loin que les limites de la commune, pour compter l’eau qui arrive des communes voisines ; la carte et les chiffres s’arrêtent à la commune. L’eau suit la plus forte pente sur le relief LiDAR HD de l’IGN, relevé par avion et ramené au pas de 2 m, et les bâtiments lui font obstacle. Dans un creux rempli, où la surface est plate, elle va au plus direct vers la sortie. La quantité d’eau, la pente et la largeur d’écoulement donnent la hauteur. Les vallons qui reçoivent l’eau de plus de 1 km² sont écartés : ce sont des cours d’eau.</p>
-<h3>4. Où l’eau s’arrête</h3>
-<p>Les 4 300 creux du relief se remplissent, puis débordent vers l’aval. Les 44 creux de plus de 2,5 m (par exemple remblais de la voie ferrée et de la N12, carrière) sont ignorés.</p>
+<p>Les photos aériennes de l’IGN, avec ses bâtiments et ses routes, classent le sol : imperméable (45 % de la commune), végétation (49 %), sol nu (6 %). Les surfaces imperméables rendent toute la pluie sauf 1,5 mm. La végétation et le sol nu en gardent une part qui dépend de l’état du sol, selon une méthode courante en hydrologie (les « numéros de courbe »). En zone bâtie, la capacité des égouts est retirée quart d’heure par quart d’heure.</p>
+<h3>3. Où l’eau coule et s’arrête</h3>
+<p>Le calcul applique les lois du mouvement de l’eau (les équations de Saint-Venant, employées pour les inondations). Sur le relief LiDAR HD de l’IGN, relevé par avion et ramené au pas de 2 m, l’eau descend la pente, garde son élan, ralentit par frottement, contourne les bâtiments, remplit les creux puis déborde. À un carrefour, une partie peut donc continuer tout droit et une autre tourner : cela dépend de la pente, de la vitesse et des murs.</p>
+<p>La pluie d’une heure est répartie en quatre quarts d’heure, dont un qui en reçoit la moitié. La carte garde, pour chaque carré de 2 m, la hauteur la plus forte atteinte pendant l’heure et le quart d’heure qui suit, car l’eau monte encore un peu dans les creux.</p>
+<p>Le calcul va 1 km plus loin que les limites de la commune, pour compter l’eau qui arrive des communes voisines ; la carte et les chiffres s’arrêtent à la commune. Les vallons qui reçoivent l’eau de plus de 1 km² sont écartés : ce sont des cours d’eau. L’eau est aussi supposée traverser les grands remblais (voie ferrée, N12) et sortir des cours fermées.</p>
+<h3>4. Des cartes préparées à l’avance</h3>
+<p>Chaque carte demande plusieurs minutes de calcul. Elles sont donc préparées pour quatre pluies de 10 à 45 mm en une heure (à Saint-Brieuc, 26 mm en une heure reviennent en moyenne tous les 100 ans), plusieurs états des égouts, un sol sec ou détrempé, avec et sans travaux. Un état des égouts grisé sur la page n’a pas encore toutes ses cartes. Entre deux cartes préparées, la page prend une valeur intermédiaire selon la quantité d’eau qui ruisselle.</p>
+<p>Pour une pluie de plusieurs heures (prévision, orage mesuré, averse en 3 h ou 24 h), la carte montre <b>l’heure la plus forte</b>, sur un sol mouillé par la pluie tombée avant. L’eau déjà présente dans les rues et les creux au début de cette heure n’est pas ajoutée. Les volumes d’eau, eux, portent sur toute la pluie.</p>
+<p>Le calcul a été contrôlé sur des cas dont la réponse est connue (eau au repos, rupture de barrage, écoulement régulier sur une pente) et, au centre-ville, refait au pas de 1 m : sur 97 % des points des rues, l’écart est inférieur à 5 cm. Il n’a pas encore été comparé à de vraies inondations.</p>
 <h3>5. Les surfaces à désimperméabiliser</h3>
 <p>Les cours, parkings, places, allées et terrasses imperméables des zones bâties couvrent 397 ha, hors rues et toits. Un seul taux s’y applique. Sur la carte, des contours colorés situent 42 cours d’école, parkings et places repérés dans les données de l’IGN ; ils suivent le même taux. La part transformée absorbe ensuite la pluie comme un jardin.</p>
 
@@ -121,7 +126,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <li>Les égouts sont représentés par une capacité moyenne, pas par le réseau réel.</li>
 <li>Les bordures de trottoir, les grilles d’égout et les murets ne sont pas pris en compte.</li>
 <li>Une ombre ou un arbre au-dessus d’un parking peut tromper la lecture des photos.</li>
-<li>Toute la surface en amont est supposée donner son eau en même temps.</li>
+<li>Pour une pluie de plusieurs heures, seule l’heure la plus forte est montrée sur la carte.</li>
 <li>L’état des sols est recalculé une fois par heure : une réserve en eau se remplit avec la pluie et se vide avec l’évaporation. Le calcul part des mesures de Météo-France à Saint-Brieuc–Trémuson, complétées par la pluie du modèle météo jusqu’à l’heure en cours. C’est une valeur moyenne pour la commune : elle ne vient pas d’une mesure dans le sol et ne change pas d’un quartier à l’autre. La carte l’utilise pour toutes les pluies : un orage passé est donc rejoué sur les sols d’aujourd’hui. Si le calcul du jour manque, la page garde la dernière valeur connue, avec sa date et la mention « Pas à jour ».</li>
 <li>La faisabilité des travaux (sols, réseaux enterrés, usages, propriété) reste à vérifier sur place.</li></ul>
 

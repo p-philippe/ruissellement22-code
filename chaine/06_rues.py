@@ -12,7 +12,7 @@ def get(tn,props):
         d=json.load(urllib.request.urlopen(u,timeout=240)); out+=d['features']
         if len(d['features'])<5000: return out
         st+=5000
-rte=get('BDTOPO_V3:troncon_de_route','geometrie,nature,largeur_de_chaussee,nom_collaboratif_gauche,nom_collaboratif_droite,insee_commune_gauche,insee_commune_droite')
+rte=get('BDTOPO_V3:troncon_de_route','geometrie,nature,position_par_rapport_au_sol,largeur_de_chaussee,nom_collaboratif_gauche,nom_collaboratif_droite,insee_commune_gauche,insee_commune_droite')
 print('troncons',len(rte)); print(rte[0]['properties'])
 # communes
 from noms import communes, commune_de
@@ -35,3 +35,15 @@ sid=np.array(img,np.int32)
 lst=[[n,cn.get(c,c)] for (n,c),i in sorted(names.items(),key=lambda kv:kv[1])]
 np.save(S+'street_id.npy',sid); json.dump(lst,open(S+'streets.json','w'),ensure_ascii=False)
 print('rues nommees',len(lst),lst[:5])
+# axe de toutes les rues et routes, un point tous les 2 m : la page y mesure les longueurs sous l'eau
+cel=[];num=[]
+for f in rte:
+    p=f['properties']; nm=p.get('nom_collaboratif_gauche') or p.get('nom_collaboratif_droite')
+    if (p.get('nature') or '') in ('Chemin','Sentier','Escalier','Route empierrée','Piste cyclable') or str(p.get('position_par_rapport_au_sol') or '0')!='0': continue
+    i=names.get((nm,commune_de(p)),0) if nm else 0; g=shape(f['geometry'])
+    for l in getattr(g,'geoms',[g]):
+        n=max(1,round(l.length/2))
+        for k in range(n):
+            q=l.interpolate((k+.5)/n,normalized=True); c=int((q.x-X0)/2); r=int((Y1-q.y)/2)
+            if 0<=c<W and 0<=r<H: cel.append(r*W+c); num.append(i)
+np.savez_compressed(S+'axes.npz',cel=np.array(cel,np.int64),num=np.array(num,np.int32)); print('axes km',len(cel)*2/1000)

@@ -4,7 +4,7 @@
 
 > Fais le site Ruissellement22 de Vannes en suivant https://ruissellement22.vercel.app/procedure.html
 
-L'assistant lit la page, récupère le calcul, le lance (5 à 20 minutes), vous montre la carte
+L'assistant lit la page, récupère le calcul, le lance (quelques heures), vous montre la carte
 et propose de la mettre en ligne. Il doit pouvoir lancer des programmes sur un ordinateur
 (par exemple Mistral Vibe, Claude Code, l'application Claude pour ordinateur ou Codex, de
 ChatGPT) : une simple discussion
@@ -17,12 +17,13 @@ La suite de ce document décrit ce que fait l'assistant, pour qui voudrait le fa
 
 | Périmètre | Calcul | Site obtenu |
 |---|---|---|
-| carré de 1 à 6 km de côté | 2 à 10 minutes sur un ordinateur ordinaire | 5 à 30 Mo, sans serveur |
-| commune entière, jusqu'à 10 km de côté | 5 à 20 minutes | 10 à 40 Mo, sans serveur |
+| carré de 1 à 6 km de côté | de moins d'une heure à une journée, selon la taille | 5 à 40 Mo, sans serveur |
+| commune entière, jusqu'à 10 km de côté | environ 5 heures pour 20 km² sur 4 cœurs | 15 à 60 Mo, sans serveur |
 
 ## 1. Ce qu'il faut
 
-- Un ordinateur (Windows, Mac ou Linux) relié à internet, avec Python 3.10 ou plus récent.
+- Un ordinateur (Windows, Mac ou Linux) relié à internet, avec Python 3.10 ou plus récent
+  et un compilateur C (`gcc`). Sous Windows, le plus simple est WSL.
 - Environ 1,5 à 3 Go de place libre (les pluies horaires du département pèsent 300 à 600 Mo)
   et 4 Go de mémoire (un carré de 6 km de côté en demande 2,6 Go et 7 minutes ; prévoir 8 Go pour une commune entière).
 - Aucune clé ni compte : photos aériennes, relief, bâtiments et rues viennent de l'IGN
@@ -65,8 +66,9 @@ s'arrêtent à la commune. Autres façons de le choisir :
 | le nom affiché | `--nom "Morlaix centre"` |
 | un carré de 1 km compté à part (jusqu'à six) | `--secteur "Gare" 48.577,-3.832` |
 
-Le calcul crée `perimetres/morlaix.json`, enchaîne les seize étapes de `chaine/` en
-affichant leur avancement, et écrit le site dans `sites/morlaix/`. S'il s'arrête (coupure
+Le calcul crée `perimetres/morlaix.json`, enchaîne les quinze étapes de `chaine/` en
+affichant leur avancement, et écrit le site dans `sites/morlaix/`. L'étape 10, qui simule l'écoulement de l'eau, est de loin la plus longue ; interrompue, elle
+reprend où elle en était. S'il s'arrête (coupure
 réseau, service momentanément indisponible), il donne la commande pour reprendre, par
 exemple :
 
@@ -112,11 +114,11 @@ Tout ce qui est propre au lieu est dans `perimetres/morlaix.json` :
 | `lecture_commune` | adresse d'une lecture horaire partagée avec d'autres sites (facultatif). Sans elle, le site interroge Open-Meteo |
 | `avis` | `true` : montre le bouton « Avis » (demande la fonction `site/api/avis.js`, voir le README) |
 
-Puis relancer à partir de l'étape 10 (quelques secondes) ; à partir de 00 si la zone change,
+Puis relancer à partir de l'étape 12 (une à deux minutes) ; à partir de 00 si la zone change,
 de 08 si le poste change :
 
 ```bash
-python chaine/lancer.py perimetres/morlaix.json --depuis 10
+python chaine/lancer.py perimetres/morlaix.json --depuis 12
 ```
 
 ## 7. À savoir
