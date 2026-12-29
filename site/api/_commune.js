@@ -1,6 +1,7 @@
 // Pluie et température du lieu, lues une fois par heure.
 // D'abord une lecture partagée avec d'autres sites, si le périmètre en donne une (champ « lecture_commune »).
-// Si elle manque ou date de plus de 2 h, ce site interroge Open-Meteo lui-même.
+// Si elle manque ou date de plus de 2 h, ce site interroge Open-Meteo lui-même,
+// avec le même choix automatique des modèles : AROME, puis ARPEGE, puis des modèles plus larges.
 import lieu from '../lieu.json' with {type: 'json'};
 
 const H = 36e5, OM = 'https://api.open-meteo.com', [LAT, LON] = lieu.prevision;
@@ -18,12 +19,12 @@ async function commune() {
 }
 async function directe() {
   const [d, c] = await Promise.all([
-    lire(`${OM}/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=rain,showers,precipitation,temperature_2m&past_days=14&forecast_days=4&timeformat=unixtime&timezone=Europe%2FParis&models=meteofrance_seamless`, 9000),
+    lire(`${OM}/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=precipitation,temperature_2m&past_days=14&forecast_days=4&timeformat=unixtime&timezone=Europe%2FParis`, 9000),
     lire(`${OM}/data/meteofrance_arome_france0025/static/meta.json`, 4000).catch(() => null)]);
   if (!d.hourly?.time?.length) throw Error('réponse incomplète');
   return {recu: Date.now(), calcul: c?.last_run_initialisation_time || null, hourly: d.hourly};
 }
-// {recu (ms), calcul (s), hourly: {time (s), rain, showers, precipitation, temperature_2m}} : de 14 jours en arrière à J+3
+// {recu (ms), calcul (s), hourly: {time (s), precipitation, temperature_2m}} : de 14 jours en arrière à J+3
 export async function meteoDuLieu() {
   if (memo && Date.now() - memo.recu < H) return memo;
   if (Date.now() - essai > 2 * 60e3) {   // une lecture commune de plus d'une heure va être remplacée : on la redemande, sans insister

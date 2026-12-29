@@ -8,10 +8,10 @@ const NOM = 'prevision/derniere.json';
 const jourParis = t => new Intl.DateTimeFormat('fr-CA', {timeZone: 'Europe/Paris'}).format(t);
 
 // à partir d'aujourd'hui 0 h (Paris) ; chaque valeur est la pluie de l'heure écoulée : la première heure commence une heure avant
-export function prevision({recu, calcul, hourly: {time, rain, showers}}, maintenant = Date.now()) {
+export function prevision({recu, calcul, hourly: {time, precipitation: P}}, maintenant = Date.now()) {
   const auj = jourParis(maintenant), d = time.findIndex(t => jourParis(t * 1e3) >= auj), h = [];
   // une valeur manquante arrête la série : elle ne veut pas dire « pas de pluie »
-  for (let i = d; d >= 0 && i < time.length && rain[i] != null; i++) h.push(Math.round((rain[i] + (showers?.[i] || 0)) * 100) / 100);
+  for (let i = d; d >= 0 && i < time.length && P[i] != null; i++) h.push(P[i]);
   if (h.length < 48) throw Error('prévision incomplète');
   return {t0: time[d] - 3600, h, recu, calcul};
 }
