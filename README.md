@@ -10,7 +10,7 @@ toits, les routes et les sols qui boivent mal, puis s'accumule dans les rues et 
 ![Vue d'ensemble de la commune : hauteur d'eau dans les rues pour une averse de 22 mm en 1 h](docs/captures/1-vue-ensemble.jpg)
 
 *Toutes les images montrent la même averse type : 22 mm en une heure (une pluie qui revient
-tous les 35 ans environ), sol plutôt sec (état du 28 décembre 2026), égouts à 10 mm/h. « Après travaux » : 50 % des cours,
+tous les 35 ans environ), sol plutôt sec (état du 29 décembre 2026), égouts à 10 mm/h. « Après travaux » : 50 % des cours,
 parkings, places, allées et terrasses des zones bâties. À l'ouverture, la
 page montre plutôt la pluie prévue pour les prochaines 24 h ; par temps sec, la carte est
 donc sans eau.*
@@ -63,9 +63,9 @@ Elle s'utilise aussi sur téléphone :
 ### Ce que dit l'exemple
 
 Avec une averse type de 22 mm en une heure, sol plutôt sec et égouts à 10 mm/h, le centre-ville
-compte environ 320 m de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
+compte environ 2 km de rues sous plus de 10 cm d'eau. Rendre perméable la moitié des
 cours, parkings, places, allées et terrasses des zones bâties ramène ce chiffre
-à environ 230 m et évite environ 41 000 m³ de ruissellement sur la commune.
+à environ 1,75 km et évite environ 41 000 m³ de ruissellement sur la commune.
 
 Traiter seulement les 42 cours d'école, parkings et places repérés dans la BD TOPO (15 ha sur
 397) changerait peu la hauteur d'eau dans les rues : ils sont petits devant tout ce qui
@@ -81,14 +81,14 @@ En bref (détails dans [docs/methode.md](docs/methode.md)) :
    jardins et champs en gardent une part qui dépend de l'état du sol (méthode du « numéro
    de courbe » du service américain de conservation des sols).
 2. **Ce que prennent les égouts** : en ville, une capacité en millimètres par heure est
-   retirée heure par heure.
-3. **Où va l'eau** : elle suit la plus forte pente sur le relief de l'IGN au pas de 2 m, les
-   bâtiments faisant obstacle ; dans un creux rempli, elle va au plus direct vers la sortie. Le débit cumulé donne une hauteur d'eau, étalée sur la
-   largeur de la rue.
-4. **Où elle s'arrête** : les 4 300 creux du relief se remplissent puis débordent vers l'aval.
+   retirée quart d'heure par quart d'heure.
+3. **Où va l'eau** : sur le relief de l'IGN au pas de 2 m, un programme applique les lois du
+   mouvement de l'eau (équations de Saint-Venant). Elle descend la pente, garde son élan,
+   ralentit par frottement, contourne les bâtiments, remplit les creux puis déborde.
+4. **Pluie de plusieurs heures** : la carte montre l'heure la plus forte.
 
-Tout le calcul lourd est fait à l'avance. La page ne fait que recombiner les résultats
-selon la pluie et les réglages : elle répond en une fraction de seconde.
+Tout le calcul lourd est fait à l'avance, pour 30 cas (pluies, égouts, sols, travaux). La page
+passe de l'un à l'autre selon les réglages : elle répond en une fraction de seconde.
 
 ## Vérifier que le site marche
 
@@ -96,7 +96,7 @@ selon la pluie et les réglages : elle répond en une fraction de seconde.
 vérifie que la carte suit la pluie choisie :
 
 ```bash
-npm install --no-save playwright && npx playwright install chromium
+npm install --no-save playwright-core   # utilise Google Chrome, ou le navigateur indiqué par CHROME=…
 node tests/page.mjs site captures/
 ```
 
@@ -128,19 +128,19 @@ Saint-Brieuc se refait avec `python chaine/lancer.py perimetres/saint-brieuc.jso
 | `02_photos_batiments_routes.py` | photos aériennes classées, bâtiments, routes (1 m) | IGN, BD ORTHO, BD TOPO |
 | `03_cours_d_eau.py` | cours d'eau, plans d'eau, limites de la commune | IGN, BD TOPO |
 | `04_modele.py` | part imperméable, relief corrigé, creux | — |
-| `05_ecoulements.py` | chemins de l'eau et débits cumulés | — |
-| `06_rues.py` | noms des rues et des communes | IGN, BD TOPO ; geo.api.gouv.fr |
+| `05_ecoulements.py` | surface en amont de chaque carré (cours d'eau, zone à calculer) | — |
+| `06_rues.py` | noms et axes des rues, communes | IGN, BD TOPO ; geo.api.gouv.fr |
 | `07_sites.py` | cours d'école, parkings et places à désimperméabiliser | IGN, BD TOPO |
 | `08_pluies.py` | pluies de référence, pluies mesurées, prévision | Météo-France ; Open-Meteo |
 | `09_desimpermeabilisable.py` | surfaces qu'on pourrait rendre perméables | — |
-| `10_export.py` | `site/donnees.json`, `site/flux.json` | — |
+| `10_simulations.py` | écoulement de l'eau pour 30 cas (`eau.c`, `cas.py`) ; l'étape longue, qui reprend où elle en était | — |
 | `11_fond_de_carte.py` | `site/fond1.png` (vue d'ensemble), `site/fond/` (tuiles de détail) | — |
-| `12_export_complements.py` | noms de rues, `site/surfaces.png` | — |
+| `12_export.py` | `site/donnees.json`, `site/eau/` (cartes simulées), `site/surfaces.png` | — |
 | `13_vue_3d.py` | relief en tuiles et bâtiments avec leur hauteur pour la vue 3D (`site/3d/`) | IGN, BD TOPO |
 | `14_profils.py` | tracé de chaque rue, de l'amont vers l'aval, et altitude tous les 2 m (`site/profils.json`) | IGN, BD TOPO ; geo.api.gouv.fr |
 | `15_page.py` | page, vue 3D et icônes recopiées dans le dossier du site, nom du lieu | — |
 
-`12` complète les fichiers écrits par `10` : il faut toujours lancer `10` juste avant `12`.
+L'étape 10 demande un compilateur C (`gcc`) et environ 10 minutes par cas pour une ville de 20 km² sur 4 cœurs.
 Pour reprendre après une erreur : `python chaine/lancer.py perimetres/morlaix.json --depuis 10`.
 
 Les fichiers intermédiaires vont dans `donnees/` et les sites produits dans `sites/`, qui ne

@@ -1,7 +1,7 @@
 from config import DONNEES, SITE, METEO, ZONE, RELIEF, POSTE, PREVISION_LAT, PREVISION_LON, CARRES
 import numpy as np, json
 from scipy import ndimage as ndi
-from routage import ecoulement, cumul
+from routage import ecoulement
 from shapely.geometry import shape
 S=DONNEES
 dem=np.load(S+'dem2.npy'); DX0,DY1,res=map(float,open(S+'dem2.txt').read().split())
@@ -30,7 +30,7 @@ c2=cls1[:H*2,:W*2].reshape(H,2,W,2)
 fimp=(c2==2).mean((1,3)); fveg=(c2==0).mean((1,3)); fbare=(c2==1).mean((1,3))
 urb=ndi.uniform_filter(fimp,51)>0.25
 # 3. remplissage des cuvettes
-filled,down,fd=ecoulement(zb)
+filled,down=ecoulement(zb)
 dd=filled-zb; dep=dd>0.02
 lab,n=ndi.label(dep,np.ones((3,3)))
 idx=np.arange(1,n+1)
@@ -38,29 +38,4 @@ vmax=ndi.sum(dd,lab,idx)*4; dmax=ndi.maximum(dd,lab,idx)
 keep=(vmax>=3)&(dmax>=0.15)
 remap=np.zeros(n+1,np.int64); remap[1:][keep]=np.arange(1,keep.sum()+1); lab=remap[lab]; nd=int(keep.sum())
 print('cuvettes gardees',nd,'sur',n,'volume total m3 %.0f'%vmax[keep].sum())
-# 4. premier creux rencontré vers l’aval de chaque cellule
-L=lab.ravel()
-first=np.where(L>0,L,0).astype(np.int64); nxt=down.copy(); undec=(first==0)&(nxt>=0)
-for it in range(40):
-    i=np.flatnonzero(undec)
-    if len(i)==0: break
-    t=nxt[i]; f2=first[t]
-    hit=f2>0; first[i[hit]]=f2[hit]; undec[i[hit]]=False
-    dead=(~hit)&(nxt[t]<0)&(~undec[t]); undec[i[dead]]=False
-    nxt[i[~hit]]=nxt[t[~hit]]; undec[i[(nxt[i]<0)]]=False
-print('iterations',it)
-# 5. exutoire et cuvette aval : la sortie qui draine le plus, sans compter celles dont l'eau revient
-# aussitôt dans le même creux par son bord peu profond
-outdep=np.zeros(nd+1,np.int64); outdep[0]=-1; spill=np.zeros(nd+1)
-tot=cumul(down,np.ones(z.size))
-cells=np.flatnonzero(L>0); dl=down[cells]; out=(dl<0)|(L[np.maximum(dl,0)]!=L[cells])
-cells,dl=cells[out],dl[out]; vers=np.where(dl>=0,first[np.maximum(dl,0)],0); ok=vers!=L[cells]; cells,vers=cells[ok],vers[ok]
-o=np.lexsort((-tot[cells],L[cells])); k,u=np.unique(L[cells[o]],return_index=True); outdep[k]=vers[o][u]
-assert len(k)==nd,'creux sans sortie'
-spill[1:]=ndi.maximum(filled,lab,np.arange(1,nd+1))
-# 6. surfaces contributrices directes par classe et zone urbaine
-fl=first.reshape(z.shape); A=4.0
-def s(w): return ndi.sum(w*A,fl,np.arange(1,nd+1))
-areas=np.stack([s(fimp*urb),s(fveg*urb),s(fbare*urb),s(fimp*~urb),s(fveg*~urb),s(fbare*~urb)],1)
-np.savez_compressed(S+'model.npz',z=z0,zb=zb,lab=lab,filled=filled,outdep=outdep,spill=spill,areas=areas,fimp=fimp,isb=isb,batmax=batmax,urb=urb,first=fl,down=down,fd=fd)
-print('surface rattachee a une cuvette km2 %.2f'%(areas.sum()/1e6),'domaine km2',z.size*4/1e6)
+np.savez_compressed(S+'model.npz',z=z0,zb=zb,lab=lab,filled=filled,fimp=fimp,isb=isb,batmax=batmax,urb=urb,down=down)

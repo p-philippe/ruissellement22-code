@@ -43,6 +43,7 @@ pre code{overflow-wrap:normal;background:none;color:inherit;padding:0}
 @media(max-width:640px){header .wrap{gap:8px;padding:0 14px}.brand{font-size:18px;gap:7px}.brand img{width:26px;height:26px}.long{display:none}.demo{font-size:11px;padding:1px 8px}h1{font-size:27px}.steps{grid-template-columns:1fr}.card{padding:18px}}
 @media(max-width:370px){.brand{font-size:16px}header .wrap{padding:0 10px;gap:6px}}
 </style>
+<script defer src="frequentation.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -61,7 +62,7 @@ pre code{overflow-wrap:normal;background:none;color:inherit;padding:0}
     <ul class="steps">
       <li><b>Copiez le message</b>avec le nom de votre ville.</li>
       <li><b>Collez-le dans votre IA</b>par exemple Mistral Vibe, Claude ou Codex (ChatGPT).</li>
-      <li><b>Regardez votre carte</b>prête en 5 à 20 minutes ; l’assistant peut aussi la mettre en ligne.</li>
+      <li><b>Regardez votre carte</b>prête après quelques heures de calcul ; l’assistant peut aussi la mettre en ligne.</li>
     </ul>
   </div>
   <p class="note">L’assistant doit pouvoir lancer des programmes sur un ordinateur (par exemple Mistral Vibe, Claude Code, l’application Claude pour ordinateur ou Codex, de ChatGPT). Une simple discussion dans un navigateur ne suffit pas : l’assistant vous le dira. Le résultat est un démonstrateur : des ordres de grandeur, qui ne remplacent pas le plan de prévention des risques.</p>
@@ -73,7 +74,7 @@ pre code{overflow-wrap:normal;background:none;color:inherit;padding:0}
     <p>La personne qui t’envoie ce lien veut la carte Ruissellement22 de sa ville : la même page que <a href="https://ruissellement22.vercel.app">ruissellement22.vercel.app</a> (Saint-Brieuc), calculée pour sa ville à partir de données publiques (IGN, Météo-France). Elle n’est pas informaticienne : fais tout toi-même, parle-lui en mots simples, sans commande ni jargon, et ne lui demande que ce qui est indispensable.</p>
 
     <h3>Ce que tu dois pouvoir faire</h3>
-    <p>Lancer des commandes sur un ordinateur relié à internet (Python 3.10 ou plus récent, 3 Go de disque, 8 Go de mémoire pour une commune entière, 4 Go pour un carré de 3 km). Si tu ne le peux pas, dis-le simplement à la personne et propose-lui d’ouvrir un assistant qui le peut (par exemple Mistral Vibe, Claude Code, l’application Claude pour ordinateur ou Codex, de ChatGPT) ; n’invente pas de résultat.</p>
+    <p>Lancer des commandes sur un ordinateur relié à internet (Python 3.10 ou plus récent, un compilateur C comme <code>gcc</code>, 3 Go de disque, 8 Go de mémoire pour une commune entière, 4 Go pour un carré de 3 km ; sous Windows, le plus simple est WSL). Si tu ne le peux pas, dis-le simplement à la personne et propose-lui d’ouvrir un assistant qui le peut (par exemple Mistral Vibe, Claude Code, l’application Claude pour ordinateur ou Codex, de ChatGPT) ; n’invente pas de résultat.</p>
 
     <h3>Étapes</h3>
     <ol>
@@ -83,7 +84,7 @@ pre code{overflow-wrap:normal;background:none;color:inherit;padding:0}
 cd ruissellement22-code
 python -m pip install -r requirements.txt</code></pre>
         Sans git : télécharger <code>https://github.com/p-philippe/ruissellement22-code/archive/refs/heads/main.zip</code> et le décompresser. Utilise <code>python3</code> si <code>python</code> n’existe pas ; un environnement virtuel convient.</li>
-      <li><b>Lancer le calcul</b> (5 à 20 minutes selon la taille ; il affiche son avancement) :
+      <li><b>Lancer le calcul</b> (long : l’étape 10 simule l’écoulement de l’eau pour 30 cas, soit environ 5 heures pour une ville de 20 km² sur un ordinateur à 4 cœurs ; préviens la personne. Il affiche son avancement, et reprend où il en était s’il est interrompu) :
 <pre><code>python chaine/lancer.py --commune "Vannes" --entiere</code></pre>
         Options utiles : <code>--departement 56</code> (homonymes), <code>--adresse "place du Martray, Saint-Brieuc"</code>, <code>--gps 48.578,-3.829</code>, <code>--largeur 4 --hauteur 3</code>, <code>--nom "Vannes centre"</code>, <code>--secteur "Port" 47.651,-2.756</code> (carré de 1 km compté à part). Le site est écrit dans <code>sites/&lt;ville&gt;/</code>.</li>
       <li><b>En cas d’arrêt</b> (service de l’IGN ou de Météo-France momentanément indisponible, coupure réseau) : le message donne la commande pour reprendre, par exemple <code>python chaine/lancer.py perimetres/vannes.json --depuis 8</code>. Attends une minute et relance. Si un périmètre du même nom existe déjà, ajoute <code>--remplacer</code> ou un autre <code>--nom</code>.</li>
@@ -92,7 +93,7 @@ python -m pip install -r requirements.txt</code></pre>
     </ol>
 
     <h3>Réglages facultatifs</h3>
-    <p>Tout ce qui est propre au lieu est dans <code>perimetres/&lt;ville&gt;.json</code> : <code>nom</code>, <code>secteurs</code>, <code>poste</code> et <code>poste_nom</code> (poste Météo-France, choisi d’office), <code>exutoire</code> (où rejoint l’eau, en toutes lettres), <code>creux_ignores</code>, <code>sol_aujourdhui</code> (<code>{"valeur": 0 à 1, "date": "2026-12-18", "origine": "…"}</code>). Après modification : <code>python chaine/lancer.py perimetres/vannes.json --depuis 10</code>. Détails : <code>docs/procedure.md</code> et <code>docs/methode.md</code> du dépôt.</p>
+    <p>Tout ce qui est propre au lieu est dans <code>perimetres/&lt;ville&gt;.json</code> : <code>nom</code>, <code>secteurs</code>, <code>poste</code> et <code>poste_nom</code> (poste Météo-France, choisi d’office), <code>exutoire</code> (où rejoint l’eau, en toutes lettres), <code>creux_ignores</code>, <code>sol_aujourdhui</code> (<code>{"valeur": 0 à 1, "date": "2026-12-18", "origine": "…"}</code>). Après modification : <code>python chaine/lancer.py perimetres/vannes.json --depuis 12</code>. Détails : <code>docs/procedure.md</code> et <code>docs/methode.md</code> du dépôt.</p>
 
     <h3>Licence</h3>
     <p>Le programme est libre, sous licence EUPL 1.2 : garde les mentions de licence et d’auteur. Si tu le modifies et que le résultat est mis en ligne, signale les changements et publie-les sous la même licence.</p>

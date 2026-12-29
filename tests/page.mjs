@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {mkdirSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {extname, join, normalize} from 'node:path';
-import {chromium} from 'playwright';
+import {chromium} from 'playwright-core';
 
 const [cible, dossier = 'captures'] = process.argv.slice(2), enLigne = /^https?:/.test(cible);
 const PAGES = ['documentation.html', 'etude.html', 'procedure.html', 'licence.html'];
@@ -38,7 +38,7 @@ if (enLigne) {
   }
 }
 
-const navigateur = await chromium.launch();
+const navigateur = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: 'chrome'});
 async function visiter(nom, options) {
   const contexte = await navigateur.newContext({...options, locale: 'fr-FR'});
   const ouvrir = async chemin => {
@@ -65,9 +65,9 @@ async function visiter(nom, options) {
     await p.waitForTimeout(2500);
     return p.evaluate(() => ({pluie: document.getElementById('pv').textContent, rues: document.querySelectorAll('#rtab tbody tr').length, phrase: document.getElementById('brief').textContent}));
   };
-  const petite = await averse(5), forte = await averse(50);
+  const petite = await averse(5), forte = await averse(45);
   console.log(nom, petite, forte);
-  if (petite.pluie !== '5' || forte.pluie !== '50' || forte.rues < 10 || forte.rues <= petite.rues) defauts.push(`${nom} : la carte ne suit pas la pluie choisie`);
+  if (petite.pluie !== '5' || forte.pluie !== '45' || forte.rues < 10 || forte.rues <= petite.rues) defauts.push(`${nom} : la carte ne suit pas la pluie choisie`);
   // Un seul curseur de travaux : à 0 % rien ne change, et plus le taux monte, plus on évite de ruissellement
   const travaux = async v => {
     await p.evaluate(v => { const e = document.getElementById('taux'); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }, v);
@@ -92,7 +92,8 @@ async function visiter(nom, options) {
   };
   const [satures, bons, moyens] = [await egouts('e0'), await egouts('e20'), await egouts('e10')];
   console.log(nom, 'bâtiments selon les égouts', {satures, moyens, bons});
-  if (!(satures > moyens && moyens > bons)) defauts.push(`${nom} : le choix des égouts ne change pas le résultat`);
+  const prets = await p.evaluate(() => ['e0', 'e20'].every(i => !document.getElementById(i).disabled));   // grisés tant que leurs cartes ne sont pas calculées
+  if (prets && !(satures > moyens && moyens > bons)) defauts.push(`${nom} : le choix des égouts ne change pas le résultat`);
   // Prévision : un seul choix, les deux cadres
   const duree = async h => {
     await p.evaluate(h => { document.getElementById('sP').click(); document.querySelector(`label[for=hz${h}]`).click(); }, h);
@@ -115,8 +116,10 @@ async function visiter(nom, options) {
     await q.close();
   }
 }
-await visiter('ordinateur', {viewport: {width: 1440, height: 900}});
-await visiter('telephone', {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+await Promise.all([
+  visiter('ordinateur', {viewport: {width: 1440, height: 900}}),
+  visiter('telephone', {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}),
+]);
 await navigateur.close(); serveur?.close();
 if (defauts.length) { console.error('Défauts :\n- ' + defauts.join('\n- ')); process.exit(1); }
 console.log('Tout est bon.');

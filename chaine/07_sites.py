@@ -1,12 +1,7 @@
 from config import DONNEES, SITE, METEO, ZONE, RELIEF, POSTE, PREVISION_LAT, PREVISION_LON, CARRES
-import numpy as _np
-if not hasattr(_np,"in1d"): _np.in1d=_np.isin
 import numpy as np, json, re
 from scipy import ndimage as ndi
 from PIL import Image, ImageDraw
-from pysheds.grid import Grid
-from pysheds.sview import Raster, ViewFinder
-from affine import Affine
 S=DONNEES
 # Sites à désimperméabiliser, lus dans la BD TOPO (IGN) comme le reste de la chaîne :
 #   0 cours d'école  : zones d'activité « Enseignement primaire » (écoles maternelles et élémentaires)
@@ -39,14 +34,10 @@ for f in get('BDTOPO_V3:zone_d_activite_ou_d_interet'):
 for f in get('BDTOPO_V3:equipement_de_transport'):
     if f['properties'].get('nature')=='Parking': cand.append((1,f))
 print('contours BD TOPO',len(cand))
-m=np.load(S+'model.npz'); fimp=m['fimp']; urb=m['urb']; isb=m['isb']; first=m['first']
-F=np.load(S+'flow.npz'); fd=F['fd']; tot=F['tot']
+m=np.load(S+'model.npz'); fimp=m['fimp']; isb=m['isb']
 H,W=fimp.shape; X0,_,X1,Y1=ZONE
-from decoupe import masque, cellules_flux, OX, OY
-mq=masque(); fidx=-np.ones(H*W,np.int64); fc=cellules_flux(tot,isb); fidx[fc]=np.arange(len(fc))
-vf=ViewFinder(affine=Affine(2,0,X0,0,-2,Y1),shape=(H,W),nodata=0); g=Grid(viewfinder=vf)
-fdr=Raster(fd.astype(np.int64),viewfinder=vf)
-sites=[];dep=[];flo=[]
+from decoupe import masque, OX, OY
+mq=masque(); sites=[]
 bat2=ndi.binary_dilation(isb,iterations=1)
 st_names=json.load(open(S+'streets.json')); sid=np.load(S+'street_id.npy')
 for kind,f in sorted(cand,key=lambda t:(t[0],t[1]['properties']['cleabs'])):
@@ -70,7 +61,6 @@ for kind,f in sorted(cand,key=lambda t:(t[0],t[1]['properties']['cleabs'])):
     w=np.where(ins&~isb,fimp,0)*4.0
     A=w.sum()
     if A<20: continue
-    k=len(sites)
     rr,cc=np.nonzero(ins)
     name=re.sub(r'\s+',' ',(p.get('toponyme') or '').strip())
     if name.lower() in ('parking','école','place',''):
@@ -81,17 +71,5 @@ for kind,f in sorted(cand,key=lambda t:(t[0],t[1]['properties']['cleabs'])):
         name=['École','Parking','Place'][kind]+(' · secteur '+rue if rue else '')
     sites.append(dict(name=name,kind=kind,a=round(float(A)),ign=round(geo.area),x=int(cc.mean())-OX,y=int(rr.mean())-OY,
                       box=[int(cc.min())-OX,int(rr.min())-OY,int(cc.max())-OX,int(rr.max())-OY],ref=p['cleabs'],rings=rings))
-    # creux recevant l'eau du site
-    fl=first[w>0]; wu=w[w>0]*urb[w>0]; wn=w[w>0]*(~urb[w>0])
-    for d in np.unique(fl[fl>0]):
-        mm=fl==d; dep.append((k,int(d)-1,float(wu[mm].sum()),float(wn[mm].sum())))
-    # chemins d'écoulement en aval
-    for part,wt in ((0,w*urb),(1,w*~urb)):
-        if wt.sum()<1: continue
-        a=np.array(g.accumulation(fdr,weights=Raster(wt.astype(np.float64),viewfinder=vf)))
-        nz=np.flatnonzero((a.ravel()>0.5)&(fidx>=0))
-        for c,v in zip(fidx[nz],a.ravel()[nz]): flo.append((k,int(c),part,float(v)))
 print('sites',len(sites),'surface',sum(s['a'] for s in sites),'IGN',sum(s['ign'] or 0 for s in sites))
-print('liens creux',len(dep),'liens ecoulement',len(flo))
 json.dump(sites,open(S+'sites.json','w'),ensure_ascii=False)
-np.save(S+'site_dep.npy',np.array(dep,np.float64)); np.save(S+'site_flow.npy',np.array(flo,np.float64))
