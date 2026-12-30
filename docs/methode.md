@@ -12,8 +12,9 @@ de la fenêtre « Méthode » de la page, avec les valeurs utilisées.
 - **Pluies mesurées** : pluies horaires réelles du même poste.
 - **Prévision à 24 h et 48 h** : modèles Météo-France (AROME et ARPEGE) servis par
   Open-Meteo. Chaque valeur est la pluie de l'heure écoulée ; la fenêtre commence à l'heure
-  en cours. Le site la lit une fois par heure (`site/api/prevision.js` et
-  `site/api/_commune.js`) ; à défaut la page interroge Open-Meteo elle-même, puis vient la dernière copie gardée. Si aucune ne couvre la période, elle l'indique.
+  en cours. Le site la lit une fois par heure (`site/api/prevision.js`), dans la lecture commune du
+  connecteur Crues 22 (`site/api/_commune.js`) ; à défaut il interroge Open-Meteo lui-même, puis la page le
+  fait, puis vient la dernière copie gardée. Si aucune ne couvre la période, elle l'indique.
 
 ## 2. Ce qui ruisselle
 
@@ -148,6 +149,13 @@ est donc rejoué sur les sols d'aujourd'hui, pas sur ceux du jour de l'orage. Si
 manque, la page garde la dernière valeur connue, avec sa date et la mention « Pas à jour ». Sans
 calcul prévu pour le lieu, elle prend un sol moyen (0,5) et le dit.
 
+- Point de départ : indice d'humidité des sols de Météo-France (SIM2, carré de 8 km, la veille au
+  mieux), lu par le connecteur Crues 22 et partagé avec Crues 22 et Eau 22. Il est placé parmi les
+  hivers passés (0,38, 0,82 et 0,99 : dépassé 9 fois sur 10, 1 fois sur 2 et 1 fois sur 10 d'octobre
+  à mars, 1995-2026), puis la réserve ci-dessous le prolonge jusqu'à l'heure en cours. Essai sur
+  1995-2026 : écart moyen de 0,01 avec l'indice du lendemain et 0,03 après 7 jours. La réserve seule
+  donnait le même état en moyenne (corrélation 0,96), avec un écart de 0,08 en hiver. Si l'indice
+  manque ou a plus de 7 jours, le calcul part des mesures de Trémuson, comme avant.
 - Modèle : réservoir de sol de GR4J (INRAE), au pas de temps du jour, capacité 260 mm, valeur
   calée sur le bassin voisin de l'Urne ; évaporation d'après la température (Oudin).
 - Données : pluie et température quotidiennes de Météo-France au poste de Trémuson (fichier

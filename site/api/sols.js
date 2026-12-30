@@ -1,4 +1,8 @@
 // État des sols, de 0 (sec) à 1 (détrempé), recalculé une fois par heure avec la pluie tombée.
+// Point de départ : l'indice des sols de Météo-France (SIM2) donné par le connecteur Crues 22, le
+// même que sur Crues 22 et Eau 22 (champ « indice » du périmètre) ; la suite, jusqu'à l'heure en
+// cours, est calculée avec la réserve ci-dessous. Sans cet indice (connecteur muet, plus de 7 jours
+// de retard, autre commune), tout le calcul part des mesures du poste le plus proche :
 // Une réserve en eau se remplit avec la pluie et se vide avec l'évaporation et le drainage :
 // réservoir de sol du modèle GR4J (INRAE), évaporation d'après la température (formule d'Oudin).
 // Données : pluies et températures mesurées par Météo-France au poste le plus proche (fichier
@@ -75,6 +79,36 @@ export function prolonger({s, fin}, {time, precipitation: P, temperature_2m: T},
 // repères : réserve dépassée 9 fois sur 10 (sec), 1 fois sur 2 (moyen), 1 fois sur 10 (détrempé), d'octobre à mars
 export function echelle(f, [a, b, c] = L.reperes) { return Math.max(0, Math.min(1, f <= b ? (f - a) / (b - a) / 2 : .5 + (f - b) / (c - b) / 2)); }
 
+// réserve (mm) qui a la même place parmi les hivers passés que l'indice de Météo-France ; au-delà des
+// repères, la droite est prolongée, sans vider ni remplir tout à fait la réserve
+export function depuisIndice(indice, X = L.x1, [a, b, c] = L.reperes, [p, q, r] = L.indice.reperes) {
+  const f = indice <= q ? a + (indice - p) / (q - p) * (b - a) : b + (indice - q) / (r - q) * (c - b);
+  return X * Math.max(.02, Math.min(.95, f));
+}
+// dernier jour publié pour la commune ; null s'il manque ou date de plus de 7 jours
+export function dernierIndice({jours, swi, communes}, commune, maintenant = Date.now()) {
+  const serie = swi[communes[commune]] ?? [];
+  let k = Math.min(serie.length, jours.length) - 1;
+  while (k >= 0 && !Number.isFinite(serie[k])) k--;
+  const fin = k < 0 ? NaN : Date.parse(jours[k]);
+  return maintenant - fin < 8 * J ? {fin, indice: serie[k]} : null;
+}
+let lu = null, vu = 0;
+async function indiceCommun() {
+  if (!L.indice) return null;
+  if (Date.now() - vu > 10 * 60e3) {
+    vu = Date.now();
+    try {
+      const r = await fetch(L.indice.url, {signal: AbortSignal.timeout(8000)});
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      const n = dernierIndice(await r.json(), L.indice.commune);
+      if (!n) throw Error('indice absent ou trop ancien');
+      lu = {...n, s: depuisIndice(n.indice), recu: Date.now()};
+    } catch (e) { console.error('indice des sols non repris', e?.message); }
+  }
+  return lu && Date.now() - lu.fin < 8 * J ? lu : null;
+}
+
 async function mesurer() {
   const d = mesures(await fichier());
   return {s: reserve(d), fin: d.at(-1)[0], recu: Date.now()};
@@ -89,20 +123,26 @@ const garder = b => put(NOM, JSON.stringify(b), {access: 'private', allowOverwri
 export async function GET(r) {
   if (!L) return Response.json({erreur: 'non prévu pour ce lieu'}, {status: 404});
   const passage = new URL(r.url, 'https://x').searchParams.has('maj');
-  // un passage programmé relit les mesures ; une visite ne le fait que si aucun passage n'a réussi depuis un jour
-  const frais = b => b && Date.now() - b.recu < (passage ? 50 * 60e3 : 26 * H);
-  if (!frais(base)) { const g = await gardee(); if (g && (!base || g.recu > base.recu)) base = g; }
-  if (!frais(base) && Date.now() - essai > 5 * 60e3) {
-    essai = Date.now();
-    try { const n = await mesurer(); if (!base || n.fin >= base.fin) { base = n; await garder(n); } }
-    catch (e) { console.error('mesures non lues', e?.message); }
+  let depart = await indiceCommun();
+  if (!depart || passage) {   // un passage programmé tient aussi le secours à jour
+    // une visite ne relit les mesures que si aucun passage n'a réussi depuis un jour
+    const frais = b => b && Date.now() - b.recu < (passage ? 50 * 60e3 : 26 * H);
+    if (!frais(base)) { const g = await gardee(); if (g && (!base || g.recu > base.recu)) base = g; }
+    if (!frais(base) && Date.now() - essai > 5 * 60e3) {
+      essai = Date.now();
+      try { const n = await mesurer(); if (!base || n.fin >= base.fin) { base = n; await garder(n); } }
+      catch (e) { console.error('mesures non lues', e?.message); }
+    }
+    depart ??= base;
   }
-  if (!base) return Response.json({erreur: 'état des sols indisponible'}, {status: 503, headers: {'cache-control': 'no-store'}});
-  let e = {s: base.s, jusqua: base.fin + J + 6 * H}, recu = base.recu;
-  try { const m = await meteoDuLieu(); e = prolonger(base, m.hourly); recu = Math.max(recu, m.recu); }
+  if (!depart) return Response.json({erreur: 'état des sols indisponible'}, {status: 503, headers: {'cache-control': 'no-store'}});
+  let e = {s: depart.s, jusqua: depart.fin + J + 6 * H}, recu = depart.recu;
+  try { const m = await meteoDuLieu(); e = prolonger(depart, m.hourly); recu = Math.max(recu, m.recu); }
   catch (x) { console.error('sols : heures récentes non ajoutées', x?.message); }
+  // indice : celui de Météo-France au jour « mesures » (absent : calcul de secours)
   // date : dernier jour compté (de 6 h à 6 h) ; jusqua : dernière heure de pluie comptée
-  const etat = {valeur: Math.round(echelle(e.s / L.x1) * 100) / 100, date: iso(e.jusqua - 6 * H - 1), jusqua: e.jusqua, mesures: iso(base.fin), poste: L.poste_nom, recu};
+  const etat = {valeur: Math.round(echelle(e.s / L.x1) * 100) / 100, date: iso(e.jusqua - 6 * H - 1), jusqua: e.jusqua, mesures: iso(depart.fin), poste: L.poste_nom, recu,
+    ...(depart.indice != null ? {indice: depart.indice} : {})};
   if (passage) console.log('état des sols', JSON.stringify(etat));
   return Response.json(etat, {headers: {'cache-control': passage ? 'no-store' : 'public, max-age=0, s-maxage=300'}});
 }

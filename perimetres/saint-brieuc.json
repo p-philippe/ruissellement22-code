@@ -76,7 +76,8 @@
     "valeur": 0.39,
     "date": "2026-12-22"
   },
-  "sols": {"departement": "22", "poste": "22372001", "poste_nom": "Saint-Brieuc–Trémuson", "lat": 48.5365, "lon": -2.8532, "x1": 260, "reperes": [0.324, 0.673, 0.783]},
+  "sols": {"departement": "22", "poste": "22372001", "poste_nom": "Saint-Brieuc–Trémuson", "lat": 48.5365, "lon": -2.8532, "x1": 260, "reperes": [0.324, 0.673, 0.783], "indice": {"url": "https://crues22-mcp-git.vercel.app/commun/sols-communes.json", "commune": "22278", "reperes": [0.384, 0.821, 0.985]}},
+  "lecture_commune": "https://crues22-mcp-git.vercel.app/commun/meteo.json",
   "avis": true,
   "dossier_site": "site"
 }

@@ -9,7 +9,7 @@ import {extname, join, normalize} from 'node:path';
 import {chromium} from 'playwright-core';
 
 const [cible, dossier = 'captures'] = process.argv.slice(2), enLigne = /^https?:/.test(cible);
-const PAGES = ['documentation.html', 'etude.html', 'procedure.html', 'licence.html'];
+const PAGES = ['documentation.html', 'etude.html', 'licence.html'];
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf'};
 const defauts = [];

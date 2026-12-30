@@ -28,8 +28,10 @@ donc sans eau.*
   puis ouvrir <http://localhost:8000>. Ici, la prévision à 24 h et 48 h est rechargée à
   l'ouverture de la page puis toutes les heures (Open-Meteo, modèles Météo-France). Sur
   Vercel, `site/api/prevision.js` et `site/api/sols.js` la lisent une fois par heure pour tous
-  les visiteurs (`site/api/_commune.js`) ; les passages programmés de `site/vercel.json` en gardent une
-  copie de secours. Une prévision trop ancienne est signalée et n'est jamais montrée comme celle du jour.
+  les visiteurs, dans la lecture commune du connecteur Crues 22 (`site/api/_commune.js`), ou
+  directement si elle manque ; les passages programmés de `site/vercel.json` en gardent une
+  copie de secours. Une prévision trop ancienne est
+  signalée et n'est jamais montrée comme celle du jour.
 
 ## Ce que montre la page
 
@@ -103,21 +105,17 @@ node tests/page.mjs site captures/
 ## La chaîne de calcul
 
 Les scripts de `chaine/` refont toutes les données de la page à partir des sources
-publiques, pour n'importe quelle commune (jusqu'à 10 km de côté) ou n'importe quel carré de 1 à 6 km
-en France métropolitaine.
-Le plus simple : donner à un assistant IA capable de lancer des programmes (par exemple
-Mistral Vibe, Claude Code ou Codex, de ChatGPT) le message « Fais le site Ruissellement22 de Vannes en suivant
-https://ruissellement22.vercel.app/procedure.html ». Il fait tout. Le détail des étapes est
-dans [docs/procedure.md](docs/procedure.md).
+publiques, pour Saint-Brieuc ou une autre commune des Côtes-d'Armor (entière jusqu'à 10 km de
+côté, ou un carré de 1 à 6 km).
 
 ```bash
 pip install -r requirements.txt
-python chaine/lancer.py --commune "Morlaix" --entiere
+python chaine/lancer.py --commune "Guingamp" --entiere
 ```
 
-`lancer.py` crée le fichier de périmètre (`perimetres/morlaix.json` ; `--entiere` prend toute la commune, voir
+`lancer.py` crée le fichier de périmètre (`perimetres/guingamp.json` ; `--entiere` prend toute la commune, voir
 `chaine/perimetre.py` pour les autres façons de choisir : adresse, point GPS, rectangle en
-Lambert 93), puis enchaîne les étapes et écrit le site dans `sites/morlaix/`. Le site de
+Lambert 93), puis enchaîne les étapes et écrit le site dans `sites/guingamp/`. Le site de
 Saint-Brieuc se refait avec `python chaine/lancer.py perimetres/saint-brieuc.json` ; il est
 écrit dans `site/`.
 
@@ -141,7 +139,7 @@ Saint-Brieuc se refait avec `python chaine/lancer.py perimetres/saint-brieuc.jso
 | `15_page.py` | page, vue 3D et icônes recopiées dans le dossier du site, nom du lieu | — |
 
 L'étape 10 demande un compilateur C (`gcc`) et environ 4 minutes par cas pour une ville de 20 km² sur 4 cœurs.
-Pour reprendre après une erreur : `python chaine/lancer.py perimetres/morlaix.json --depuis 10`.
+Pour reprendre après une erreur : `python chaine/lancer.py perimetres/guingamp.json --depuis 10`.
 
 Les fichiers intermédiaires vont dans `donnees/` et les sites produits dans `sites/`, qui ne
 sont pas suivis par git.
@@ -151,7 +149,8 @@ sont pas suivis par git.
 Tout ce qui est propre à un lieu est dans son fichier `perimetres/<lieu>.json` : nom,
 zone (Lambert 93), département, poste Météo-France de référence, point de la prévision,
 secteurs comptés à part, et en option l'exutoire, la nature des grands creux écartés et
-l'état des sols (`sol_aujourdhui`, et `sols` pour le calcul horaire par `site/api/sols.js`). Les dossiers se changent par variables d'environnement :
+l'état des sols (`sol_aujourdhui`, et `sols` pour le calcul horaire par `site/api/sols.js`), et l'adresse de la
+lecture partagée du connecteur Crues 22 (`lecture_commune`). Les dossiers se changent par variables d'environnement :
 
 | Variable | Par défaut | Rôle |
 |---|---|---|

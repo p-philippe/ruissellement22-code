@@ -13,12 +13,11 @@ import json, os, urllib.request, time
 import numpy as np, pandas as pd
 
 JEU = 'https://www.data.gouv.fr/api/1/datasets/6569b4473bedf2e7abad3b72/'
-dep = {'2A': '20', '2B': '20'}.get(DEPARTEMENT, DEPARTEMENT)   # la Corse est en un seul fichier
-pkl = METEO + f'rr1_{dep}.pkl'
+pkl = METEO + f'rr1_{DEPARTEMENT}.pkl'
 
 
 def nom_poste(n):
-    """« LANNION_AERO » → « Lannion aéroport », « PLEYBER-CHRIST SA » → « Pleyber-Christ »."""
+    """« LANNION_AERO » → « Lannion aéroport »."""
     mots = [w for w in str(n).upper().replace('_', ' ').replace('-', ' - ').split() if w not in ('SA', 'SAPC', 'AUTO', 'CLIM')]
     mots = ['aéroport' if w in ('AERO', 'AEROPORT') else w.lower() if w in ('DE', 'DU', 'DES', 'LA', 'LE', 'LES', 'EN', 'SUR', 'SOUS') else w.capitalize() for w in mots]
     nom = ' '.join(mots).replace(' - ', '-')
@@ -38,10 +37,10 @@ if not os.path.exists(pkl):
     res = json.loads(lire(JEU))['resources']
     urls = []
     for r in res:
-        t = r['title']                                        # ex. HOR_departement_29_periode_2010-2019
-        if t.startswith(f'HOR_departement_{dep}_periode_') and int(t.rsplit('_', 1)[1][:4]) >= 1990:
+        t = r['title']                                        # ex. HOR_departement_22_periode_2010-2019
+        if t.startswith(f'HOR_departement_{DEPARTEMENT}_periode_') and int(t.rsplit('_', 1)[1][:4]) >= 1990:
             urls.append(r['url'])
-    if not urls: raise SystemExit(f'aucun fichier de pluie horaire pour le département {dep}')
+    if not urls: raise SystemExit(f'aucun fichier de pluie horaire pour le département {DEPARTEMENT}')
     dfs = []
     for u in sorted(urls):
         f = METEO + u.rsplit('/', 1)[1]

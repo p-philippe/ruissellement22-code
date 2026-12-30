@@ -33,11 +33,7 @@ def communes(codes, cache=None):
     for c in sorted(set(codes) - set(noms) - {''}):
         try:
             noms[c] = json.load(urllib.request.urlopen(f'https://geo.api.gouv.fr/communes/{c}?fields=nom', timeout=60))['nom']
-        except Exception:
-            try:
-                r = json.load(urllib.request.urlopen(f'https://geo.api.gouv.fr/communes?code={c}&type=arrondissement-municipal&fields=nom', timeout=60))
-                noms[c] = r[0]['nom'] if r else c
-            except Exception: noms[c] = c
+        except Exception: noms[c] = c
     if cache: json.dump(noms, open(cache, 'w'), ensure_ascii=False)
     return noms
 

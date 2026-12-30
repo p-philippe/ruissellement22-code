@@ -1,6 +1,7 @@
 // Pluie et température du lieu, lues une fois par heure.
-// D'abord une lecture partagée avec d'autres sites, si le périmètre en donne une (champ « lecture_commune »).
-// Si elle manque ou date de plus de 2 h, ce site interroge Open-Meteo lui-même,
+// D'abord la lecture commune (champ « lecture_commune » du périmètre) : pour Saint-Brieuc, le
+// connecteur Crues 22 lit Open-Meteo une fois par heure pour Crues 22, Eau 22 et Ruissellement22.
+// Si elle manque ou date de plus de 2 h, ce site interroge Open-Meteo lui-même, au même point et
 // avec le même choix automatique des modèles : AROME, puis ARPEGE, puis des modèles plus larges.
 import lieu from '../lieu.json' with {type: 'json'};
 

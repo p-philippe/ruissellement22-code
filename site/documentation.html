@@ -59,7 +59,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <main class="wrap">
 <h1>Documentation</h1>
 <p class="lead">Ce que montre Ruissellement22, comment s’en servir et comment c’est calculé. Les images et les chiffres sont ceux de Saint-Brieuc, sur toute la commune. Les images montrent toutes la même averse : 22 mm en une heure, sol plutôt sec (état du 29 décembre 2026).</p>
-<div class="card"><ul class="toc"><li><a href="#montre">Ce que montre le site</a></li><li><a href="#pluie">Choisir la pluie</a></li><li><a href="#rue">Chercher une rue</a></li><li><a href="#travaux">Désimperméabiliser</a></li><li><a href="#compare">Comparer avant et après</a></li><li><a href="#3d">Vue 3D</a></li><li><a href="#profil">Profil de rue</a></li><li><a href="#methode">Méthode de calcul</a></li><li><a href="#etude">L’étude de départ</a></li><li><a href="#ville">Faire la carte d’une autre ville</a></li><li><a href="#limites">Limites</a></li><li><a href="#sources">Sources des données</a></li><li><a href="#avis">Donner son avis</a></li><li><a href="#licence">Code source et licence libre</a></li></ul></div>
+<div class="card"><ul class="toc"><li><a href="#montre">Ce que montre le site</a></li><li><a href="#pluie">Choisir la pluie</a></li><li><a href="#rue">Chercher une rue</a></li><li><a href="#travaux">Désimperméabiliser</a></li><li><a href="#compare">Comparer avant et après</a></li><li><a href="#3d">Vue 3D</a></li><li><a href="#profil">Profil de rue</a></li><li><a href="#methode">Méthode de calcul</a></li><li><a href="#etude">L’étude de départ</a></li><li><a href="#limites">Limites</a></li><li><a href="#sources">Sources des données</a></li><li><a href="#avis">Donner son avis</a></li><li><a href="#licence">Code source et licence libre</a></li></ul></div>
 
 <h2 id="montre">Ce que montre le site</h2>
 <p>Le site montre où l’eau de pluie ruisselle et s’accumule en ville selon la pluie, l’état des sols, la capacité des égouts et d’éventuels travaux qui rendent le sol perméable. Le sujet n’est pas le débordement des rivières, mais l’eau que les toits, les routes et les sols absorbent mal.</p>
@@ -95,7 +95,7 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 
 <h2 id="methode">Méthode de calcul</h2>
 <h3>1. La pluie, heure par heure</h3>
-<p>Les averses types et leur fréquence viennent des pluies mesurées à la station Météo-France de Saint-Brieuc–Trémuson depuis 1993. La prévision vient des modèles de Météo-France ; elle est rechargée à l’ouverture de la page, puis toutes les heures. Le site en garde aussi une copie de secours, mise à jour chaque jour entre 5 h et 7 h, après les calculs de la nuit, puis dans la journée. Si aucune prévision récente n’est disponible, la page le dit et n’affiche pas de résultat.</p>
+<p>Les averses types et leur fréquence viennent des pluies mesurées à la station Météo-France de Saint-Brieuc–Trémuson depuis 1993. La prévision vient de Météo-France (modèles AROME et ARPEGE), via Open-Meteo ; elle est rechargée à l’ouverture de la page, puis toutes les heures. Le site en garde aussi une copie de secours, mise à jour chaque jour entre 5 h et 7 h, après les calculs de la nuit, puis dans la journée. Si aucune prévision récente n’est disponible, la page le dit et n’affiche pas de résultat.</p>
 <h3>2. Ce qui ruisselle</h3>
 <p>Les photos aériennes de l’IGN, avec ses bâtiments et ses routes, classent le sol : imperméable (45 % de la commune), végétation (49 %), sol nu (6 %). Les surfaces imperméables rendent toute la pluie sauf 1,5 mm. La végétation et le sol nu en gardent une part qui dépend de l’état du sol, selon une méthode courante en hydrologie (les « numéros de courbe »). En zone bâtie, la capacité des égouts est retirée quart d’heure par quart d’heure.</p>
 <h3>3. Où l’eau coule et s’arrête</h3>
@@ -116,24 +116,19 @@ figcaption{font-size:14.5px;color:var(--sub);margin-top:7px}
 <li><b>L’humidité des sols change tout à la campagne</b> : selon leur état avant l’épisode, 13 % à 80 % de la pluie ressort en crue.</li></ul>
 <p><a href="etude.html"><b>Lire l’étude complète</b></a> ou <a href="etude.pdf">la télécharger en PDF</a>.</p>
 
-<h2 id="ville">Faire la carte d’une autre ville</h2>
-<p>Pas besoin de savoir programmer : un assistant IA fait le travail. Copiez le message préparé sur la <a href="procedure.html">page de procédure</a>, avec le nom de votre ville, et donnez-le à un assistant capable de lancer des programmes sur un ordinateur, par exemple :</p>
-<ul><li><b>Mistral</b> : Mistral Vibe ;</li><li><b>Claude</b> : Claude Code ou l’application Claude pour ordinateur ;</li><li><b>ChatGPT</b> : Codex.</li></ul>
-<p>Une simple discussion dans un navigateur ne suffit pas.</p>
-
 <h2 id="limites">Limites</h2>
 <ul><li>C’est un démonstrateur : il donne des ordres de grandeur, pas encore comparés à des inondations observées. Ce n’est pas une carte officielle : le plan de prévention des risques fait foi.</li>
 <li>Les égouts sont représentés par une capacité moyenne, pas par le réseau réel.</li>
 <li>Les bordures de trottoir, les grilles d’égout et les murets ne sont pas pris en compte.</li>
 <li>Une ombre ou un arbre au-dessus d’un parking peut tromper la lecture des photos.</li>
 <li>Pour une pluie de plusieurs heures, seule l’heure la plus forte est montrée sur la carte.</li>
-<li>L’état des sols est recalculé une fois par heure : une réserve en eau se remplit avec la pluie et se vide avec l’évaporation. Le calcul part des mesures de Météo-France à Saint-Brieuc–Trémuson, complétées par la pluie du modèle météo jusqu’à l’heure en cours. C’est une valeur moyenne pour la commune : elle ne vient pas d’une mesure dans le sol et ne change pas d’un quartier à l’autre. La carte l’utilise pour toutes les pluies : un orage passé est donc rejoué sur les sols d’aujourd’hui. Si le calcul du jour manque, la page garde la dernière valeur connue, avec sa date et la mention « Pas à jour ».</li>
+<li>L’état des sols est recalculé une fois par heure : une réserve en eau se remplit avec la pluie et se vide avec l’évaporation. Le calcul part de l’indice des sols de Météo-France, publié pour la veille, le même que sur Crues 22 et Eau 22 ; il y ajoute la pluie du modèle météo jusqu’à l’heure en cours. Si l’indice manque, il part des mesures de Météo-France à Saint-Brieuc–Trémuson. C’est une valeur moyenne pour la commune : elle ne vient pas d’une mesure dans le sol et ne change pas d’un quartier à l’autre. La carte l’utilise pour toutes les pluies : un orage passé est donc rejoué sur les sols d’aujourd’hui. Si le calcul du jour manque, la page garde la dernière valeur connue, avec sa date et la mention « Pas à jour ».</li>
 <li>La faisabilité des travaux (sols, réseaux enterrés, usages, propriété) reste à vérifier sur place.</li></ul>
 
 <h2 id="sources">Sources des données</h2>
 <ul><li>IGN : relief (LiDAR HD), photos aériennes (BD ORTHO), bâtiments, routes et équipements (BD TOPO), licence ouverte Etalab 2.0.</li>
 <li>Météo-France : pluies mesurées heure par heure, licence ouverte Etalab 2.0.</li>
-<li>Open-Meteo : prévisions des modèles Météo-France, CC BY 4.0.</li>
+<li>Prévisions : Météo-France (AROME, ARPEGE), via Open-Meteo, CC BY 4.0.</li>
 <li>geo.api.gouv.fr : noms des communes.</li></ul>
 
 <h2 id="avis">Donner son avis</h2>

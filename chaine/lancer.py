@@ -1,12 +1,12 @@
 """Fait tout le site d'un lieu, d'un seul coup.
 
-    python chaine/lancer.py --commune "Morlaix" --taille 2
-    python chaine/lancer.py perimetres/morlaix.json          # périmètre déjà écrit
-    python chaine/lancer.py perimetres/morlaix.json --depuis 8   # reprendre à l'étape 08
+    python chaine/lancer.py --commune "Lannion" --taille 2
+    python chaine/lancer.py perimetres/lannion.json          # périmètre déjà écrit
+    python chaine/lancer.py perimetres/lannion.json --depuis 8   # reprendre à l'étape 08
 
 Les options --commune, --adresse, --gps, --zone, --taille, --nom… sont celles de
 chaine/perimetre.py. Le site est écrit dans sites/<lieu>/ : il suffit de publier ce
-dossier (voir docs/procedure.md).
+dossier.
 """
 import os, subprocess, sys, time
 
