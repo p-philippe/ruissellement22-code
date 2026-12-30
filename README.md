@@ -18,7 +18,8 @@ donc sans eau.*
 ## Essayer
 
 - **En ligne** : <https://ruissellement22.vercel.app> — la prévision à 24 h et 48 h y est
-  rechargée à chaque ouverture.
+  rechargée à chaque ouverture. Le site se met à jour tout seul à chaque envoi sur la
+  branche `main`.
 - **Sur son ordinateur** : la page tient dans le dossier `site/`, sans serveur de calcul.
 
   ```bash
@@ -187,6 +188,11 @@ instructions ; les changements proposés sont validés par une personne avant mi
 Le bouton n'apparaît que si le périmètre contient `"avis": true`. Pour l'avoir sur votre
 propre site : copier `site/api/` et `site/package.json`, héberger sur Vercel et relier au
 projet un espace « Blob » privé.
+
+## Aperçus Vercel
+
+Pour ménager les 10 Go de l'offre gratuite, Vercel ne construit que `main` (`ignoreCommand` de `site/vercel.json`). Pour obtenir l'adresse d'essai
+d'une branche, écrire `[apercu]` dans le message de son dernier commit.
 
 ## Licence
 
