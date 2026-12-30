@@ -3,8 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prevision} from '../site/api/prevision.js';
-import {prolonger, reserve} from '../site/api/sols.js';
-import lieu from '../site/lieu.json' with {type: 'json'};
+import {depuisIndice, dernierIndice, echelle, prolonger, reserve} from '../site/api/sols.js';
 
 const H = 36e5, J = 24 * H, utc = s => Date.parse(s + ':00Z');
 // lecture du 12 au 29/12, de 0 h à 0 h (Paris), comme la lecture commune du 26/12
@@ -42,6 +41,19 @@ test('sols : peu avant ou après 6 h, pas de saut', () => {
   assert.ok(Math.abs(a.s - b.s) < 1);
 });
 
+test('sols : l’indice de Météo-France garde sa place parmi les hivers', () => {
+  const X = 260, place = i => echelle(depuisIndice(i, X, [.324, .673, .783], [.384, .821, .985]) / X, [.324, .673, .783]);
+  for (const [i, v] of [[.384, 0], [.821, .5], [.985, 1], [.884, .692], [.2, 0], [1.3, 1]]) assert.ok(Math.abs(place(i) - v) < .001, `${i}`);
+  assert.ok(depuisIndice(0, X) > 0 && depuisIndice(2, X) < X);
+});
+test('sols : dernier jour publié, jamais un jour vide ni trop ancien', () => {
+  const d = {jours: ['2026-12-24', '2026-12-25', '2026-12-26'], swi: [[.8, .9, null], [null, null, null]], communes: {22278: 0, 22001: 1}};
+  assert.deepEqual(dernierIndice(d, '22278', NOW), {fin: utc('2026-12-25T00:00'), indice: .9});
+  assert.equal(dernierIndice(d, '22001', NOW), null);
+  assert.equal(dernierIndice(d, '29019', NOW), null);
+  assert.equal(dernierIndice(d, '22278', NOW + 9 * J), null);
+});
+
 // Au démarrage, la page demande la pluie et les sols en même temps : la seconde demande attend la lecture en cours.
 test('deux demandes simultanées partagent la même lecture', async t => {
   const h = Math.floor(Date.now() / 36e5) * 3600;
@@ -49,11 +61,10 @@ test('deux demandes simultanées partagent la même lecture', async t => {
   t.mock.method(globalThis, 'fetch', async () => {
     lectures++;
     await new Promise(r => setTimeout(r, 20));
-    const hourly = {time: [h], rain: [0], showers: [0], precipitation: [0], temperature_2m: [8]};
-    return Response.json({hourly, ville: {lu_le: new Date().toISOString(), calcul: h, hourly}});
+    return Response.json({ville: {lu_le: new Date().toISOString(), calcul: h, hourly: {time: [h], rain: [0], showers: [0], precipitation: [0], temperature_2m: [8]}}});
   });
   const {meteoDuLieu} = await import('../site/api/_commune.js?simultanees');
   const [a, b] = await Promise.all([meteoDuLieu(), meteoDuLieu()]);
   assert.equal(a, b);
-  assert.equal(lectures, lieu.lecture_commune ? 1 : 2);   // en direct : la prévision, puis la date du calcul
+  assert.equal(lectures, 1);
 });
