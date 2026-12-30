@@ -1,0 +1,40 @@
+name: Contrôle du site ruissellement22
+
+# Ouvre les pages dans un vrai navigateur, sur ordinateur et téléphone :
+# - sur une proposition de modification, le dossier site/ de cette proposition ;
+# - après chaque mise en ligne par Vercel, chaque jour et à la main, l'adresse publique.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 10 * * *"
+  status:  # le signal que Vercel pose sur le commit
+  pull_request:
+    paths: ["site/**", "chaine/**", "tests/**", ".github/workflows/site.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    if: github.event_name != 'status' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntaxe de la chaîne de calcul
+        run: python3 -m compileall -q chaine
+      - name: Prévision et état des sols (calculs)
+        run: (cd site && npm install --silent --no-package-lock) && node --test tests/api.test.mjs
+      - run: npm install --silent --no-save playwright-core@1  # avec le Chrome déjà présent sur la machine GitHub
+      - name: Dossier du dépôt
+        if: github.event_name == 'pull_request'
+        run: node tests/page.mjs site captures/
+      - name: Adresse publique
+        if: github.event_name != 'pull_request'
+        run: node tests/page.mjs https://ruissellement22.vercel.app captures/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: captures/
+          retention-days: 7
