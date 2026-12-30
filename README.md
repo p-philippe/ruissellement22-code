@@ -103,6 +103,9 @@ npm install --no-save playwright-core   # utilise Google Chrome, ou le navigateu
 node tests/page.mjs site captures/
 ```
 
+GitHub le fait pour chaque proposition de modification. Il contrôle aussi l'adresse publique
+après chaque mise en ligne et une fois par jour, avec l'âge de la prévision et de l'état des sols.
+
 ## La chaîne de calcul
 
 Les scripts de `chaine/` refont toutes les données de la page à partir des sources
